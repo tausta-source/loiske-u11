@@ -1,0 +1,3100 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sääksjärven Loiske U11 – Kentälliset &amp; Ottelut</title>
+    <style>
+        /* =====================================================================
+           VÄRIPALETTI & PERUSTYYLIT (LOISKEEN VÄRIMAAILMA, EI ULKOISIA KIRJASTOJA)
+           ===================================================================== */
+        :root {
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+            --text-muted: #52525b;
+            --border: #e5e7eb;
+            --primary: #e86c00;
+            --primary-light: #f97316;
+            --primary-soft: #fff7ed;
+            --loiske-dark: #1c1c1c;
+            --loiske-dark-2: #2b2b2b;
+            --loiske-blue: #38a3d1;
+            --loiske-blue-dark: #1e6f93;
+            --loiske-yellow: #f5b800;
+            --accent: #e86c00;
+            --accent-dark: #c25600;
+            --accent-soft: #ffedd5;
+            --danger: #dc2626;
+            --danger-soft: #fee2e2;
+            --warn: #d97706;
+            --warn-soft: #fef3c7;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.22);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.45;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        button, input, select {
+            font-family: inherit;
+            font-size: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+
+        /* =====================================================================
+           YLÄPALKKI & NAVIGAATIO
+           ===================================================================== */
+        .app-header {
+            background: linear-gradient(135deg, var(--loiske-dark) 0%, var(--loiske-dark-2) 100%);
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 12px 16px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+        }
+
+        .brand-logo svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .brand h1 {
+            font-size: 1.08rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+            color: #ffffff;
+        }
+
+        .brand p {
+            font-size: 0.72rem;
+            color: #fde68a;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tabs-nav {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            overflow-x: auto;
+            padding: 0 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .tab-btn {
+            flex: 1 0 auto;
+            padding: 12px 14px;
+            color: #d4d4d8;
+            font-weight: 700;
+            font-size: 0.86rem;
+            border-bottom: 3px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: color 0.15s, border-color 0.15s;
+        }
+
+        .tab-btn:hover {
+            color: #ffffff;
+        }
+
+        .tab-btn.active {
+            color: #ffffff;
+            border-bottom-color: var(--primary);
+            background: rgba(232, 108, 0, 0.16);
+        }
+
+        .tab-badge {
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 0.72rem;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-weight: 800;
+        }
+
+        /* =====================================================================
+           AKTIIVINEN TURNAUS -PALKKI
+           ===================================================================== */
+        .tournament-bar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tournament-bar-label {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .tournament-bar-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .scope-toggle {
+            display: inline-flex;
+            background: #f3f4f6;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 3px;
+            gap: 3px;
+        }
+
+        .scope-btn {
+            padding: 6px 12px;
+            border-radius: 7px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            transition: background 0.15s, color 0.15s;
+            white-space: nowrap;
+        }
+
+        .scope-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        /* =====================================================================
+           PAINIKKEET & KORTIT
+           ===================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.84rem;
+            transition: transform 0.08s, background 0.15s, opacity 0.15s;
+            white-space: nowrap;
+        }
+
+        .btn:active { transform: scale(0.97); }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.78rem;
+            border-radius: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover { background: var(--accent-dark); }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .btn-accent:hover { background: var(--accent-dark); }
+
+        .btn-soft {
+            background: #f3f4f6;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-soft:hover { background: #e5e7eb; }
+
+        .btn-ghost-light {
+            background: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-ghost-light:hover { background: rgba(255, 255, 255, 0.2); }
+
+        .btn-danger-soft {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+        }
+
+        .btn-danger-soft:hover { background: #fecaca; }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 16px 14px 48px;
+        }
+
+        .section-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .section-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* =====================================================================
+           KENTÄLLISET, OIKEA SIVUPALKKI, RINK & MAALIVAHDIT
+           ===================================================================== */
+        .lines-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 310px;
+            gap: 16px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .lines-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .active-sidebar {
+            position: sticky;
+            top: 126px;
+        }
+
+        @media (max-width: 960px) {
+            .active-sidebar {
+                position: static;
+            }
+        }
+
+        .active-players-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .active-player-item {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .active-player-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .active-player-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .active-player-name {
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .active-player-stats {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .lines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .line-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .line-header {
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #fafafa;
+        }
+
+        .line-name-input {
+            font-weight: 800;
+            font-size: 0.96rem;
+            color: var(--text);
+            border: 1px solid transparent;
+            border-radius: 8px;
+            padding: 4px 8px;
+            background: transparent;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .line-name-input:focus {
+            outline: none;
+            background: #ffffff;
+            border-color: var(--primary);
+        }
+
+        .line-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rink {
+            position: relative;
+            background: linear-gradient(180deg, var(--loiske-blue) 0%, #2a8cb8 50%, var(--loiske-blue-dark) 100%);
+            padding: 16px 12px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            border-top: 2px solid #ffffff;
+            overflow: hidden;
+        }
+
+        .rink-circle {
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        .rink-row {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .rink-row.stacked {
+            grid-template-columns: 1fr;
+            max-width: 240px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .goalies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .slot-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 10px;
+            min-height: 92px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+            transition: transform 0.1s, border-color 0.15s, background 0.15s;
+        }
+
+        .slot-card:hover { transform: translateY(-1px); }
+
+        .slot-card.empty {
+            background: rgba(255, 255, 255, 0.18);
+            border: 2px dashed rgba(255, 255, 255, 0.72);
+            color: #ffffff;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: none;
+        }
+
+        .slot-card.goalie-empty {
+            background: var(--warn-soft);
+            border: 2px dashed var(--loiske-yellow);
+            color: #92400e;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: none;
+        }
+
+        .slot-card.goalie-filled {
+            background: #fffbeb;
+            border: 2px solid var(--loiske-yellow);
+            box-shadow: var(--shadow);
+        }
+
+        .slot-card.drag-over {
+            border-color: var(--primary) !important;
+            background: var(--primary-soft) !important;
+            color: var(--text) !important;
+            transform: scale(1.02);
+        }
+
+        .slot-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .pos-badge {
+            font-size: 0.68rem;
+            font-weight: 900;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--loiske-dark);
+            color: #ffffff;
+            letter-spacing: 0.02em;
+        }
+
+        .pos-badge.goalie {
+            background: var(--loiske-yellow);
+            color: #1c1c1c;
+        }
+
+        .player-num {
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .player-name {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--text);
+            line-height: 1.2;
+        }
+
+        .slot-stats {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        .mini-stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .mini-btn {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            background: #f3f4f6;
+            color: var(--text);
+            border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.85rem;
+            line-height: 1;
+        }
+
+        .mini-btn:hover { background: #e5e7eb; }
+
+        .mini-btn.plus {
+            background: var(--accent-soft);
+            color: var(--accent-dark);
+            border-color: #fdba74;
+        }
+
+        .points-pill {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #fdba74;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+        }
+
+        /* =====================================================================
+           VAIHTOPENKKI
+           ===================================================================== */
+        .bench-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .bench-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px 6px 6px;
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: grab;
+        }
+
+        .bench-num {
+            min-width: 26px;
+            height: 26px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: var(--loiske-dark);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.74rem;
+            font-weight: 800;
+        }
+
+        /* =====================================================================
+           OTTELUT
+           ===================================================================== */
+        .match-group {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .match-group-header {
+            padding: 12px 16px;
+            background: #fafafa;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .date-pill {
+            background: var(--loiske-dark);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 0.78rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .series-title {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .match-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .match-item:last-child { border-bottom: none; }
+
+        .match-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .match-info {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .match-time {
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: var(--primary);
+            background: var(--primary-soft);
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid #fdba74;
+        }
+
+        .match-teams {
+            font-size: 0.94rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .badges-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+
+        .badge-neutral {
+            background: #f3f4f6;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .badge-line {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #fdba74;
+        }
+
+        .badge-home {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+
+        .badge-away {
+            background: var(--warn-soft);
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .periods-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .period-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 10px;
+        }
+
+        .period-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .score-input {
+            width: 48px;
+            padding: 4px 6px;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            text-align: center;
+            font-weight: 800;
+            background: #ffffff;
+        }
+
+        .score-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .score-sep {
+            font-weight: 900;
+            color: var(--text-muted);
+        }
+
+        .period-wins-badge {
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #fdba74;
+            white-space: nowrap;
+        }
+
+        /* =====================================================================
+           LOMAKKEET & TAULUKOT
+           ===================================================================== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 0.7fr 1.3fr 1fr;
+            gap: 10px;
+            align-items: end;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 720px) {
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .input {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            background: #ffffff;
+            font-size: 0.88rem;
+        }
+
+        .input-compact {
+            width: auto;
+            min-width: 165px;
+            padding: 6px 10px;
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(232, 108, 0, 0.14);
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 560px;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            font-size: 0.86rem;
+        }
+
+        th {
+            background: #fafafa;
+            color: var(--text-muted);
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            font-weight: 800;
+        }
+
+        tr:last-child td { border-bottom: none; }
+
+        .num-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 30px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background: var(--loiske-dark);
+            color: #ffffff;
+            font-size: 0.76rem;
+            font-weight: 800;
+        }
+
+        .totals-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .total-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 14px;
+            text-align: center;
+        }
+
+        .total-label {
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .total-value {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-top: 4px;
+        }
+
+        .log-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.86rem;
+        }
+
+        /* =====================================================================
+           MODAALIT & TOAST
+           ===================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.56);
+            z-index: 60;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            width: 100%;
+            max-width: 440px;
+            max-height: 88vh;
+            background: #ffffff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 14px 18px;
+            background: var(--loiske-dark);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .modal-header.green {
+            background: var(--primary);
+            border-bottom-color: var(--accent-dark);
+        }
+
+        .modal-header.red {
+            background: var(--danger);
+            border-bottom-color: #991b1b;
+        }
+
+        .modal-header h3 {
+            font-size: 1rem;
+            font-weight: 800;
+        }
+
+        .modal-close {
+            color: #ffffff;
+            font-size: 1.5rem;
+            line-height: 1;
+            padding: 0 4px;
+            opacity: 0.85;
+        }
+
+        .modal-close:hover { opacity: 1; }
+
+        .modal-body {
+            padding: 14px 18px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .modal-footer {
+            padding: 12px 18px;
+            background: #fafafa;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .pick-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 11px;
+            border: 1px solid var(--border);
+            background: #f9fafb;
+            text-align: left;
+            transition: background 0.12s, border-color 0.12s;
+        }
+
+        .pick-btn:hover {
+            background: var(--primary-soft);
+            border-color: #fdba74;
+        }
+
+        .pick-btn.selected {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--loiske-dark);
+            color: #ffffff;
+            border: 1px solid var(--primary);
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: var(--shadow-lg);
+            z-index: 80;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.22s ease, opacity 0.22s ease;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-label="Sääksjärven Loiske logo">
+                    <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Loiske 1947">
+                        <!-- Sininen taustaympyrä -->
+                        <circle cx="60" cy="60" r="56" fill="#46add6" stroke="#1c1c1c" stroke-width="2.5"/>
+                        <!-- Keltainen laakeriseppele -->
+                        <path d="M60 105 C31 105 15 84 15 58 C15 36 27 20 44 13 L48 21 C34 27 25 40 25 58 C25 79 38 95 60 95 C82 95 95 79 95 58 C95 40 86 27 72 21 L76 13 C93 20 105 36 105 58 C105 84 89 105 60 105 Z" fill="#f5b800" stroke="#1c1c1c" stroke-width="2" stroke-linejoin="round"/>
+                        <!-- Seppeleen lehtiviivat -->
+                        <g stroke="#1c1c1c" stroke-width="1.6" stroke-linecap="round">
+                            <line x1="21" y1="36" x2="29" y2="41"/>
+                            <line x1="16" y1="50" x2="25" y2="52"/>
+                            <line x1="17" y1="65" x2="26" y2="64"/>
+                            <line x1="23" y1="79" x2="31" y2="75"/>
+                            <line x1="33" y1="92" x2="40" y2="86"/>
+                            <line x1="46" y1="101" x2="50" y2="93"/>
+                            <line x1="99" y1="36" x2="91" y2="41"/>
+                            <line x1="104" y1="50" x2="95" y2="52"/>
+                            <line x1="103" y1="65" x2="94" y2="64"/>
+                            <line x1="97" y1="79" x2="89" y2="75"/>
+                            <line x1="87" y1="92" x2="80" y2="86"/>
+                            <line x1="74" y1="101" x2="70" y2="93"/>
+                        </g>
+                        <!-- Tyylitelty vinossa oleva L-nauha -->
+                        <path d="M40 31 L50 31 L42 74 L76 62 L73 74 L28 90 Z" fill="#e86c00" stroke="#1c1c1c" stroke-width="2" stroke-linejoin="round"/>
+                        <!-- Vuosiluku 1947 -->
+                        <text x="64" y="45" text-anchor="middle" transform="rotate(-14 64 45)" font-family="Arial, sans-serif" font-weight="900" font-size="14" fill="#ffffff" stroke="#1c1c1c" stroke-width="0.6">1947</text>
+                        <!-- Loiske-teksti -->
+                        <g transform="rotate(-14 63 62)">
+                            <rect x="38" y="51" width="52" height="20" rx="4" fill="#e86c00" stroke="#1c1c1c" stroke-width="1.6"/>
+                            <text x="64" y="66.5" text-anchor="middle" font-family="Arial, sans-serif" font-style="italic" font-weight="900" font-size="15.5" fill="#ffffff" letter-spacing="0.2">oiske</text>
+                        </g>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Sääksjärven Loiske U11</h1>
+                    <p>Kentälliset (4v4 + MV) &bull; Ottelut &bull; Pistepörssi</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn btn-accent" id="btn-open-goal">+ Kirjaa maali</button>
+                <button type="button" class="btn btn-ghost-light" id="btn-copy-whatsapp">Kopioi</button>
+            </div>
+        </div>
+        <nav class="tabs-nav" aria-label="Päävalikko">
+            <button type="button" class="tab-btn active" data-tab="lines">Kentälliset</button>
+            <button type="button" class="tab-btn" data-tab="players">
+                Pelaajat <span class="tab-badge" id="badge-players">15</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="stats">Pistepörssi</button>
+            <button type="button" class="tab-btn" data-tab="matches">
+                Ottelut <span class="tab-badge" id="badge-matches">18</span>
+            </button>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <!-- ================================================================
+             1. VÄLILEHTI: KENTÄLLISET
+             ================================================================ -->
+        <section id="view-lines" class="section-stack">
+            <!-- Aktiivinen turnaus -->
+            <div class="tournament-bar">
+                <div>
+                    <div class="tournament-bar-label">Aktiivinen turnaus (maalit &amp; syötöt)</div>
+                    <div class="section-subtitle">Kaikki + / - kirjaukset tallentuvat valitulle turnaukselle ja lasketaan automaattisesti kausitilastoon.</div>
+                </div>
+                <div class="tournament-bar-controls">
+                    <select class="input input-compact" id="active-tournament-lines" aria-label="Valitse aktiivinen turnaus"></select>
+                </div>
+            </div>
+
+            <div class="lines-layout">
+                <!-- Vasen pääpalsta: Kentälliset, maalivahdit ja vaihtopenkki -->
+                <div class="section-stack">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">Kentälliset</h2>
+                            <p class="section-subtitle">Napauta pelipaikkaa valitaksesi pelaajan tai raahaa pelaajia tietokoneella.</p>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-soft" id="btn-all-to-bench">Kaikki penkille</button>
+                            <button type="button" class="btn btn-primary" id="btn-add-line">+ Lisää kentällinen</button>
+                        </div>
+                    </div>
+
+                    <!-- Kentälliset -->
+                    <div id="lines-container" class="lines-grid"></div>
+
+                    <!-- Maalivahdit (kentällisten jälkeen) -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div>
+                                <h2 class="section-title">Maalivahdit</h2>
+                                <p class="section-subtitle">Valitse aloittava maalivahti ja varamaalivahti napauttamalla tai raahaamalla.</p>
+                            </div>
+                        </div>
+                        <div id="goalies-container" class="goalies-grid"></div>
+                    </div>
+
+                    <!-- Vaihtopenkki -->
+                    <div class="card">
+                        <div class="section-header">
+                            <div>
+                                <h2 class="section-title">Vaihtopenkki</h2>
+                                <p class="section-subtitle">Pelaajat, joita ei ole sijoitettu kentällisiin tai maalivahdeiksi.</p>
+                            </div>
+                            <span class="badge badge-neutral" id="bench-count">0 pelaajaa</span>
+                        </div>
+                        <div id="bench-container" class="bench-list"></div>
+                    </div>
+                </div>
+
+                <!-- Oikea sivupalkki: Aktiiviset pelaajat & nopea tehopistekirjaus -->
+                <aside class="card active-sidebar" aria-label="Aktiiviset pelaajat">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">Aktiiviset pelaajat</h2>
+                            <p class="section-subtitle">Lisää maalit (M) ja syötöt (S) suoraan listasta.</p>
+                        </div>
+                        <span class="badge badge-line" id="active-players-count">0</span>
+                    </div>
+                    <div id="active-players-list" class="active-players-list"></div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             2. VÄLILEHTI: OTTELUT
+             ================================================================ -->
+        <section id="view-matches" class="section-stack hidden">
+            <div class="card">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">Otteluohjelma (kausi 2026–2027)</h2>
+                        <p class="section-subtitle">Kaksieräiset ottelut erävoittomallilla. Tulokset ja muistiinpanot tallentuvat heti.</p>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary btn-sm" id="btn-open-add-match">+ Lisää ottelu</button>
+                        <button type="button" class="btn btn-soft btn-sm" id="btn-reset-matches">Palauta oletusottelut</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="matches-container" class="section-stack"></div>
+        </section>
+
+        <!-- ================================================================
+             3. VÄLILEHTI: PELAAJAT
+             ================================================================ -->
+        <section id="view-players" class="section-stack hidden">
+            <div class="tournament-bar">
+                <div>
+                    <div class="tournament-bar-label">Näytettävät &amp; kirjattavat tilastot</div>
+                    <div class="section-subtitle" id="players-scope-note">Muokkaat aktiivisen turnauksen maaleja ja syöttöjä.</div>
+                </div>
+                <div class="tournament-bar-controls">
+                    <select class="input input-compact" id="active-tournament-players" aria-label="Valitse aktiivinen turnaus"></select>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-header">
+                    <h2 class="section-title" id="player-form-title">+ Lisää pelaaja</h2>
+                    <button type="button" class="btn btn-soft btn-sm hidden" id="btn-cancel-edit">Peruuta muokkaus</button>
+                </div>
+                <form id="player-form" class="form-grid">
+                    <div>
+                        <label class="field-label" for="player-name-input">Pelaajan nimi *</label>
+                        <input class="input" type="text" id="player-name-input" required placeholder="Esim. Matti Meikäläinen">
+                    </div>
+                    <div>
+                        <label class="field-label" for="player-number-input">Numero</label>
+                        <input class="input" type="number" id="player-number-input" min="0" max="99" placeholder="#">
+                    </div>
+                    <div>
+                        <label class="field-label" for="player-pref-input">Pelipaikkatoive</label>
+                        <select class="input" id="player-pref-input">
+                            <option value="">Ei toivetta</option>
+                            <option value="Ylempi hyökkääjä (YH)">Ylempi hyökkääjä (YH)</option>
+                            <option value="Alempi hyökkääjä (AH)">Alempi hyökkääjä (AH)</option>
+                            <option value="Vasen pakki (VP)">Vasen pakki (VP)</option>
+                            <option value="Oikea pakki (OP)">Oikea pakki (OP)</option>
+                            <option value="Maalivahti (MV)">Maalivahti (MV)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-primary" id="player-submit-btn" style="width:100%;">Lisää pelaaja</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card" style="padding:0; overflow:hidden;">
+                <div style="padding:14px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                    <div>
+                        <h2 class="section-title">Pelaajalista</h2>
+                        <p class="section-subtitle">Hallinnoi pelaajia sekä päivitä valitun turnauksen maaleja (M) ja syöttöjä (S). Sulkeissa kausipisteet.</p>
+                    </div>
+                    <button type="button" class="btn btn-soft btn-sm" id="btn-load-default-players">Lataa oletuspelaajat</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Pelaaja</th>
+                                <th>Sijoitus</th>
+                                <th class="text-center">Maalit (M)</th>
+                                <th class="text-center">Syötöt (S)</th>
+                                <th class="text-center">P (Kausi)</th>
+                                <th class="text-right">Toiminnot</th>
+                            </tr>
+                        </thead>
+                        <tbody id="players-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             4. VÄLILEHTI: PISTEPÖRSSI
+             ================================================================ -->
+        <section id="view-stats" class="section-stack hidden">
+            <!-- Turnaus / Kausi -valitsin -->
+            <div class="tournament-bar">
+                <div class="scope-toggle" role="group" aria-label="Tilastojen rajaus">
+                    <button type="button" class="scope-btn active" data-scope="tournament" id="btn-scope-tournament">Turnaus</button>
+                    <button type="button" class="scope-btn" data-scope="season" id="btn-scope-season">Koko kausi</button>
+                </div>
+                <div class="tournament-bar-controls">
+                    <select class="input input-compact" id="active-tournament-stats" aria-label="Valitse turnaus"></select>
+                </div>
+            </div>
+
+            <div class="totals-grid">
+                <div class="total-card">
+                    <div class="total-label" id="label-total-goals">Maalit yht.</div>
+                    <div class="total-value" id="total-goals" style="color:var(--primary-light);">0</div>
+                </div>
+                <div class="total-card">
+                    <div class="total-label" id="label-total-assists">Syötöt yht.</div>
+                    <div class="total-value" id="total-assists" style="color:var(--accent);">0</div>
+                </div>
+                <div class="total-card">
+                    <div class="total-label" id="label-total-points">Pisteet yht.</div>
+                    <div class="total-value" id="total-points" style="color:var(--text);">0</div>
+                </div>
+            </div>
+
+            <div class="card" style="padding:0; overflow:hidden;">
+                <div style="padding:14px 16px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+                    <div>
+                        <h2 class="section-title" id="stats-table-title">Pistepörssi</h2>
+                        <p class="section-subtitle">Järjestetty pisteiden (P), maalien (M) ja nimen mukaan.</p>
+                    </div>
+                    <button type="button" class="btn btn-danger-soft btn-sm" id="btn-reset-stats">Nollaa turnauksen tilastot</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sija</th>
+                                <th>Pelaaja</th>
+                                <th class="text-center">M</th>
+                                <th class="text-center">S</th>
+                                <th class="text-center">P</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stats-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-header" style="margin-bottom:10px;">
+                    <h2 class="section-title" id="log-title">Maaliloki</h2>
+                    <button type="button" class="btn btn-soft btn-sm" id="btn-clear-log">Tyhjennä loki</button>
+                </div>
+                <div id="event-log" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ====================================================================
+         MODAALI: PELAAJAN VALINTA KENTÄLLE / MAALIVAHDILLE
+         ==================================================================== -->
+    <div id="modal-assign" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="modal-assign-title">Valitse pelaaja</h3>
+                <button type="button" class="modal-close" data-close="modal-assign">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-assign-list"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger-soft btn-sm" id="btn-clear-slot">Tyhjennä paikka</button>
+                <button type="button" class="btn btn-soft btn-sm" data-close="modal-assign">Sulje</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====================================================================
+         MODAALI: KIRJAA MAALI
+         ==================================================================== -->
+    <div id="modal-goal" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-box">
+            <div class="modal-header green">
+                <h3>Kirjaa maali</h3>
+                <button type="button" class="modal-close" data-close="modal-goal">&times;</button>
+            </div>
+            <form id="goal-form">
+                <div class="modal-body">
+                    <div>
+                        <label class="field-label" for="goal-tournament">Turnaus *</label>
+                        <select class="input" id="goal-tournament" required></select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="goal-scorer">Maalintekijä *</label>
+                        <select class="input" id="goal-scorer" required></select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="goal-assist">Syöttäjä (valinnainen)</label>
+                        <select class="input" id="goal-assist"></select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft btn-sm" data-close="modal-goal">Peruuta</button>
+                    <button type="submit" class="btn btn-accent">Tallenna maali</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ====================================================================
+         MODAALI: LISÄÄ OTTELU
+         ==================================================================== -->
+    <div id="modal-match" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Lisää uusi ottelu</h3>
+                <button type="button" class="modal-close" data-close="modal-match">&times;</button>
+            </div>
+            <form id="match-form">
+                <div class="modal-body">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div>
+                            <label class="field-label" for="m-date">Päivämäärä *</label>
+                            <input class="input" type="text" id="m-date" required placeholder="esim. 18.4.2027">
+                        </div>
+                        <div>
+                            <label class="field-label" for="m-time">Kellonaika *</label>
+                            <input class="input" type="text" id="m-time" required placeholder="esim. 12:00">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="field-label" for="m-series">Sarja *</label>
+                        <input class="input" type="text" id="m-series" required value="U11 POJAT SININEN SS KEVÄT">
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div>
+                            <label class="field-label" for="m-home">Kotijoukkue *</label>
+                            <input class="input" type="text" id="m-home" required value="Sääksjärven Loiske">
+                        </div>
+                        <div>
+                            <label class="field-label" for="m-away">Vierasjoukkue *</label>
+                            <input class="input" type="text" id="m-away" required placeholder="Vastustaja">
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <div>
+                            <label class="field-label" for="m-type">Koti / Vieras</label>
+                            <select class="input" id="m-type">
+                                <option value="Koti">Koti</option>
+                                <option value="Vieras">Vieras</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="m-format">Pelimuoto</label>
+                            <input class="input" type="text" id="m-format" value="Erävoittomalli">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-soft btn-sm" data-close="modal-match">Peruuta</button>
+                    <button type="submit" class="btn btn-primary">Tallenna ottelu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ====================================================================
+         MODAALI: VAHVISTUS
+         ==================================================================== -->
+    <div id="modal-confirm" class="modal-backdrop" role="dialog" aria-modal="true">
+        <div class="modal-box" style="max-width:360px;">
+            <div class="modal-header red">
+                <h3 id="confirm-title">Vahvista</h3>
+                <button type="button" class="modal-close" data-close="modal-confirm">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="confirm-text" style="font-size:0.9rem; color:#334155;"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-soft btn-sm" data-close="modal-confirm">Peruuta</button>
+                <button type="button" class="btn btn-sm" id="btn-confirm-ok" style="background:var(--danger); color:#ffffff;">Kyllä, jatka</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast-ilmoitus -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            var STORAGE_KEY = "salibandy_juniorit_v9";
+            var LEGACY_STORAGE_KEY = "salibandy_juniorit_v8";
+            var state = null;
+            var activeAssignTarget = null;
+            var confirmCallback = null;
+            var editingPlayerId = null;
+            var draggedPlayerId = null;
+            var toastTimer = null;
+
+            /* =================================================================
+               OLETUSDATA: 15 PELAAJAA, 3 KENTÄLLISTÄ & 18 OTTELUA
+               ================================================================= */
+            function getDefaultPlayers() {
+                return [
+                    { id: "p1", name: "Aapo Vänttinen", number: "70", pref: "" },
+                    { id: "p2", name: "Aatos Suontausta", number: "88", pref: "" },
+                    { id: "p3", name: "Elias Korpela", number: "30", pref: "" },
+                    { id: "p4", name: "Iivari Eerola", number: "20", pref: "" },
+                    { id: "p5", name: "Jami Viitaniemi", number: "27", pref: "" },
+                    { id: "p6", name: "Jesper Vettensaari", number: "79", pref: "" },
+                    { id: "p7", name: "Milo Lindholm", number: "17", pref: "" },
+                    { id: "p8", name: "Miska Ylänen", number: "76", pref: "" },
+                    { id: "p9", name: "Nestori Mustonen", number: "7", pref: "" },
+                    { id: "p10", name: "Pietari Järvenpää", number: "42", pref: "" },
+                    { id: "p11", name: "Pietu Vesterinen", number: "38", pref: "" },
+                    { id: "p12", name: "Santtu Mikkonen", number: "91", pref: "" },
+                    { id: "p13", name: "Urho Toikko", number: "86", pref: "" },
+                    { id: "p14", name: "Viljami Salvas", number: "77", pref: "" },
+                    { id: "p15", name: "Niklas Wendelin", number: "36", pref: "" }
+                ];
+            }
+
+            function getDefaultLines() {
+                return [
+                    { id: "l1", name: "1. Kenttä", slots: { vh: null, oh: null, vp: null, op: null } },
+                    { id: "l2", name: "2. Kenttä", slots: { vh: null, oh: null, vp: null, op: null } },
+                    { id: "l3", name: "3. Kenttä", slots: { vh: null, oh: null, vp: null, op: null } }
+                ];
+            }
+
+            function getDefaultMatches() {
+                return [
+                    // 20.12.2026
+                    { id: "m1", date: "20.12.2026", series: "U11 POJAT VALKOINEN SS", time: "11:40", home: "Steelers", away: "Sääksjärven Loiske", type: "Vieras", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    { id: "m2", date: "20.12.2026", series: "U11 POJAT VALKOINEN SS", time: "13:00", home: "IkU Keltainen", away: "Sääksjärven Loiske", type: "Vieras", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    { id: "m3", date: "20.12.2026", series: "U11 POJAT VALKOINEN SS", time: "13:40", home: "Classic Musta", away: "Sääksjärven Loiske", type: "Vieras", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    // 16.1.2027
+                    { id: "m4", date: "16.1.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "10:00", home: "Sääksjärven Loiske", away: "Classic Punainen", type: "Koti", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    { id: "m5", date: "16.1.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "12:40", home: "Sääksjärven Loiske", away: "IkU Sininen", type: "Koti", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    { id: "m6", date: "16.1.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "16:00", home: "Sääksjärven Loiske", away: "Classic Pinkki", type: "Koti", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    // 30.1.2027
+                    { id: "m7", date: "30.1.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "14:00", home: "Classic Pinkki", away: "Sääksjärven Loiske", type: "Vieras", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    { id: "m8", date: "30.1.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "14:40", home: "Koovee Mustat", away: "Sääksjärven Loiske", type: "Vieras", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    { id: "m9", date: "30.1.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "16:00", home: "IkU Sininen", away: "Sääksjärven Loiske", type: "Vieras", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    // 13.2.2027
+                    { id: "m10", date: "13.2.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "10:40", home: "Koovee Mustat", away: "Sääksjärven Loiske", type: "Vieras", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    { id: "m11", date: "13.2.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "11:20", home: "Sääksjärven Loiske", away: "Classic Punainen", type: "Koti", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    { id: "m12", date: "13.2.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "12:40", home: "Nokian KrP Sininen", away: "Sääksjärven Loiske", type: "Vieras", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    // 13.3.2027
+                    { id: "m13", date: "13.3.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "10:00", home: "Classic Punainen", away: "Sääksjärven Loiske", type: "Vieras", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    { id: "m14", date: "13.3.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "10:40", home: "Sääksjärven Loiske", away: "Nokian KrP Sininen", type: "Koti", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    { id: "m15", date: "13.3.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "12:00", home: "Sääksjärven Loiske", away: "Pirkat Blue", type: "Koti", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    // 4.4.2027
+                    { id: "m16", date: "4.4.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "14:00", home: "Nokian KrP Sininen", away: "Sääksjärven Loiske", type: "Vieras", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    { id: "m17", date: "4.4.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "14:40", home: "Classic Pinkki", away: "Sääksjärven Loiske", type: "Vieras", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" },
+                    { id: "m18", date: "4.4.2027", series: "U11 POJAT SININEN SS KEVÄT", time: "16:00", home: "Pirkat Blue", away: "Sääksjärven Loiske", type: "Vieras", format: "Erävoittomalli", p1Home: "", p1Away: "", p2Home: "", p2Away: "", note: "" }
+                ];
+            }
+
+            function getDefaultState() {
+                var matches = getDefaultMatches();
+                return {
+                    players: getDefaultPlayers(),
+                    lines: getDefaultLines(),
+                    goalies: { starter: null, backup: null },
+                    matches: matches,
+                    tournamentStats: {},
+                    activeTournament: matches.length > 0 ? matches[0].date : "20.12.2026",
+                    statsScope: "tournament",
+                    eventLog: []
+                };
+            }
+
+            /* =================================================================
+               TURNAUSTEN & TILASTOJEN APUFUNKTIOT
+               ================================================================= */
+            function getTournamentsList() {
+                var list = [];
+                var seen = {};
+                var i;
+                for (i = 0; i < state.matches.length; i++) {
+                    var d = state.matches[i].date;
+                    if (d && !seen[d]) {
+                        seen[d] = true;
+                        list.push(d);
+                    }
+                }
+                if (state.tournamentStats) {
+                    for (var key in state.tournamentStats) {
+                        if (Object.prototype.hasOwnProperty.call(state.tournamentStats, key) && !seen[key]) {
+                            seen[key] = true;
+                            list.push(key);
+                        }
+                    }
+                }
+                if (list.length === 0) {
+                    list.push("20.12.2026");
+                }
+                return list;
+            }
+
+            function ensureActiveTournament() {
+                var list = getTournamentsList();
+                if (!state.activeTournament || list.indexOf(state.activeTournament) === -1) {
+                    state.activeTournament = list[0];
+                }
+                return state.activeTournament;
+            }
+
+            function getPlayerTournamentStats(playerId, tournamentDate) {
+                var tKey = tournamentDate || ensureActiveTournament();
+                if (state.tournamentStats && state.tournamentStats[tKey] && state.tournamentStats[tKey][playerId]) {
+                    var rec = state.tournamentStats[tKey][playerId];
+                    return {
+                        goals: rec.goals || 0,
+                        assists: rec.assists || 0
+                    };
+                }
+                return { goals: 0, assists: 0 };
+            }
+
+            function getPlayerSeasonStats(playerId) {
+                var g = 0;
+                var a = 0;
+                if (state.tournamentStats) {
+                    for (var tKey in state.tournamentStats) {
+                        if (Object.prototype.hasOwnProperty.call(state.tournamentStats, tKey)) {
+                            var rec = state.tournamentStats[tKey][playerId];
+                            if (rec) {
+                                g += rec.goals || 0;
+                                a += rec.assists || 0;
+                            }
+                        }
+                    }
+                }
+                return { goals: g, assists: a };
+            }
+
+            function adjustPlayerTournamentStat(playerId, tournamentDate, statType, delta) {
+                var tKey = tournamentDate || ensureActiveTournament();
+                if (!state.tournamentStats || typeof state.tournamentStats !== "object") {
+                    state.tournamentStats = {};
+                }
+                if (!state.tournamentStats[tKey]) {
+                    state.tournamentStats[tKey] = {};
+                }
+                if (!state.tournamentStats[tKey][playerId]) {
+                    state.tournamentStats[tKey][playerId] = { goals: 0, assists: 0 };
+                }
+                var cur = state.tournamentStats[tKey][playerId][statType] || 0;
+                var next = cur + delta;
+                state.tournamentStats[tKey][playerId][statType] = next < 0 ? 0 : next;
+            }
+
+            /* =================================================================
+               TALLENNUS JA LATAUS (TURVALLINEN localStorage + v8 -> v9 MIGRAATIO)
+               ================================================================= */
+            function loadState() {
+                var parsed = null;
+                var migratedFromLegacy = false;
+
+                try {
+                    if (window.localStorage) {
+                        var raw = window.localStorage.getItem(STORAGE_KEY);
+                        if (raw) {
+                            parsed = JSON.parse(raw);
+                        } else {
+                            var legacyRaw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+                            if (legacyRaw) {
+                                parsed = JSON.parse(legacyRaw);
+                                migratedFromLegacy = true;
+                            }
+                        }
+                    }
+                } catch (e) {
+                    parsed = null;
+                }
+
+                if (!parsed || typeof parsed !== "object") {
+                    state = getDefaultState();
+                    saveState();
+                    return;
+                }
+
+                var hasPlayers = Array.isArray(parsed.players) && parsed.players.length > 0;
+                var hasLines = Array.isArray(parsed.lines) && parsed.lines.length > 0;
+                var hasMatches = Array.isArray(parsed.matches) && parsed.matches.length > 0;
+
+                var matches = hasMatches ? parsed.matches : getDefaultMatches();
+                var defaultTour = matches.length > 0 ? matches[0].date : "20.12.2026";
+
+                state = {
+                    players: hasPlayers ? parsed.players : getDefaultPlayers(),
+                    lines: hasLines ? parsed.lines : getDefaultLines(),
+                    goalies: (parsed.goalies && typeof parsed.goalies === "object")
+                        ? { starter: parsed.goalies.starter || null, backup: parsed.goalies.backup || null }
+                        : { starter: null, backup: null },
+                    matches: matches,
+                    tournamentStats: (parsed.tournamentStats && typeof parsed.tournamentStats === "object") ? parsed.tournamentStats : {},
+                    activeTournament: parsed.activeTournament || defaultTour,
+                    statsScope: parsed.statsScope === "season" ? "season" : "tournament",
+                    eventLog: Array.isArray(parsed.eventLog) ? parsed.eventLog : []
+                };
+
+                // Siirrä mahdolliset vanhat v8 maalit/syötöt ensimmäiseen turnaukseen
+                if (migratedFromLegacy && hasPlayers) {
+                    var anyLegacyStats = false;
+                    for (var i = 0; i < state.players.length; i++) {
+                        var lp = state.players[i];
+                        var lg = lp.goals || 0;
+                        var la = lp.assists || 0;
+                        if (lg > 0 || la > 0) {
+                            anyLegacyStats = true;
+                            if (!state.tournamentStats[defaultTour]) {
+                                state.tournamentStats[defaultTour] = {};
+                            }
+                            state.tournamentStats[defaultTour][lp.id] = { goals: lg, assists: la };
+                        }
+                    }
+                    if (anyLegacyStats) {
+                        for (var e = 0; e < state.eventLog.length; e++) {
+                            if (!state.eventLog[e].tournament) {
+                                state.eventLog[e].tournament = defaultTour;
+                            }
+                        }
+                    }
+                }
+
+                // Päivitä Jami Viitaniemen numero 27, jos se on vielä tyhjä
+                for (var pi = 0; pi < state.players.length; pi++) {
+                    if (state.players[pi].id === "p5" && state.players[pi].name === "Jami Viitaniemi" && !state.players[pi].number) {
+                        state.players[pi].number = "27";
+                    }
+                }
+
+                ensureActiveTournament();
+                saveState();
+            }
+
+            function saveState() {
+                try {
+                    if (window.localStorage) {
+                        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    }
+                } catch (e) {
+                    // Ohitetaan tallennusvirhe
+                }
+            }
+
+            /* =================================================================
+               APUFUNKTIOT
+               ================================================================= */
+            function esc(str) {
+                if (str === null || str === undefined) return "";
+                return String(str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#39;");
+            }
+
+            function uid(prefix) {
+                return prefix + "_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+            }
+
+            function getPlayer(id) {
+                if (!id) return null;
+                for (var i = 0; i < state.players.length; i++) {
+                    if (state.players[i].id === id) return state.players[i];
+                }
+                return null;
+            }
+
+            function findLine(lineId) {
+                for (var i = 0; i < state.lines.length; i++) {
+                    if (state.lines[i].id === lineId) return state.lines[i];
+                }
+                return null;
+            }
+
+            function findMatch(matchId) {
+                for (var i = 0; i < state.matches.length; i++) {
+                    if (state.matches[i].id === matchId) return state.matches[i];
+                }
+                return null;
+            }
+
+            function formatNum(num) {
+                return (num !== "" && num !== null && num !== undefined) ? ("#" + num) : "-";
+            }
+
+            function getPositionLabel(slotKey) {
+                if (slotKey === "vh") return "YH";
+                if (slotKey === "oh") return "AH";
+                return slotKey.toUpperCase();
+            }
+
+            function getPlayerAssignment(playerId) {
+                if (state.goalies.starter === playerId) return "MV (Aloittava)";
+                if (state.goalies.backup === playerId) return "MV (Vara)";
+                var keys = ["vh", "oh", "vp", "op"];
+                for (var i = 0; i < state.lines.length; i++) {
+                    var line = state.lines[i];
+                    if (!line.slots) continue;
+                    for (var k = 0; k < keys.length; k++) {
+                        var sk = keys[k];
+                        if (line.slots[sk] === playerId) {
+                            return "K" + (i + 1) + " (" + getPositionLabel(sk) + ")";
+                        }
+                    }
+                }
+                return "Penkki";
+            }
+
+            function sortByNumber(list) {
+                return list.slice().sort(function (a, b) {
+                    var na = (a.number !== "" && a.number !== null && a.number !== undefined) ? parseInt(a.number, 10) : Infinity;
+                    var nb = (b.number !== "" && b.number !== null && b.number !== undefined) ? parseInt(b.number, 10) : Infinity;
+                    if (isNaN(na)) na = Infinity;
+                    if (isNaN(nb)) nb = Infinity;
+                    if (na !== nb) return na - nb;
+                    return a.name.localeCompare(b.name, "fi");
+                });
+            }
+
+            function getActivePlayers() {
+                var assigned = {};
+                if (state.goalies.starter) assigned[state.goalies.starter] = true;
+                if (state.goalies.backup) assigned[state.goalies.backup] = true;
+                for (var i = 0; i < state.lines.length; i++) {
+                    var slots = state.lines[i].slots || {};
+                    for (var key in slots) {
+                        if (Object.prototype.hasOwnProperty.call(slots, key) && slots[key]) {
+                            assigned[slots[key]] = true;
+                        }
+                    }
+                }
+                var active = [];
+                for (var p = 0; p < state.players.length; p++) {
+                    if (assigned[state.players[p].id]) {
+                        active.push(state.players[p]);
+                    }
+                }
+                return sortByNumber(active);
+            }
+
+            function getBenchPlayers() {
+                var assigned = {};
+                if (state.goalies.starter) assigned[state.goalies.starter] = true;
+                if (state.goalies.backup) assigned[state.goalies.backup] = true;
+                for (var i = 0; i < state.lines.length; i++) {
+                    var slots = state.lines[i].slots || {};
+                    for (var key in slots) {
+                        if (Object.prototype.hasOwnProperty.call(slots, key) && slots[key]) {
+                            assigned[slots[key]] = true;
+                        }
+                    }
+                }
+                var bench = [];
+                for (var p = 0; p < state.players.length; p++) {
+                    if (!assigned[state.players[p].id]) {
+                        bench.push(state.players[p]);
+                    }
+                }
+                return sortByNumber(bench);
+            }
+
+            function removePlayerFromAllSlots(playerId) {
+                if (state.goalies.starter === playerId) state.goalies.starter = null;
+                if (state.goalies.backup === playerId) state.goalies.backup = null;
+                var keys = ["vh", "oh", "vp", "op"];
+                for (var i = 0; i < state.lines.length; i++) {
+                    var slots = state.lines[i].slots;
+                    if (!slots) continue;
+                    for (var k = 0; k < keys.length; k++) {
+                        if (slots[keys[k]] === playerId) slots[keys[k]] = null;
+                    }
+                }
+            }
+
+            function assignPlayerToTarget(playerId, target) {
+                var currentOccupant = null;
+                if (target.type === "goalie") {
+                    currentOccupant = state.goalies[target.slotKey] || null;
+                } else {
+                    var dest = findLine(target.lineId);
+                    if (dest && dest.slots) {
+                        currentOccupant = dest.slots[target.slotKey] || null;
+                    }
+                }
+
+                if (currentOccupant === playerId) return;
+
+                var source = null;
+                if (state.goalies.starter === playerId) {
+                    source = { type: "goalie", slotKey: "starter" };
+                } else if (state.goalies.backup === playerId) {
+                    source = { type: "goalie", slotKey: "backup" };
+                } else {
+                    var keys = ["vh", "oh", "vp", "op"];
+                    for (var i = 0; i < state.lines.length; i++) {
+                        var l = state.lines[i];
+                        if (!l.slots) continue;
+                        for (var j = 0; j < keys.length; j++) {
+                            if (l.slots[keys[j]] === playerId) {
+                                source = { type: "line", lineId: l.id, slotKey: keys[j] };
+                                break;
+                            }
+                        }
+                        if (source) break;
+                    }
+                }
+
+                if (source) {
+                    if (source.type === "goalie") {
+                        state.goalies[source.slotKey] = currentOccupant;
+                    } else {
+                        var srcLine = findLine(source.lineId);
+                        if (srcLine && srcLine.slots) {
+                            srcLine.slots[source.slotKey] = currentOccupant;
+                        }
+                    }
+                }
+
+                if (target.type === "goalie") {
+                    state.goalies[target.slotKey] = playerId;
+                } else {
+                    var targetLine = findLine(target.lineId);
+                    if (targetLine && targetLine.slots) {
+                        targetLine.slots[target.slotKey] = playerId;
+                    }
+                }
+
+                saveState();
+                renderAll();
+            }
+
+            function getPeriodWinsText(match) {
+                var p1h = match.p1Home;
+                var p1a = match.p1Away;
+                var p2h = match.p2Home;
+                var p2a = match.p2Away;
+                var homeWins = 0;
+                var awayWins = 0;
+                var hasAny = false;
+
+                if (p1h !== "" && p1h !== undefined && p1h !== null && p1a !== "" && p1a !== undefined && p1a !== null) {
+                    var n1h = parseInt(p1h, 10);
+                    var n1a = parseInt(p1a, 10);
+                    if (!isNaN(n1h) && !isNaN(n1a)) {
+                        hasAny = true;
+                        if (n1h > n1a) homeWins++;
+                        else if (n1a > n1h) awayWins++;
+                    }
+                }
+
+                if (p2h !== "" && p2h !== undefined && p2h !== null && p2a !== "" && p2a !== undefined && p2a !== null) {
+                    var n2h = parseInt(p2h, 10);
+                    var n2a = parseInt(p2a, 10);
+                    if (!isNaN(n2h) && !isNaN(n2a)) {
+                        hasAny = true;
+                        if (n2h > n2a) homeWins++;
+                        else if (n2a > n2h) awayWins++;
+                    }
+                }
+
+                if (!hasAny) return "";
+                return "Erävoitot: " + homeWins + "–" + awayWins;
+            }
+
+            function showToast(msg) {
+                var el = document.getElementById("toast");
+                if (!el) return;
+                el.textContent = msg;
+                el.classList.add("show");
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    el.classList.remove("show");
+                }, 2400);
+            }
+
+            function openModal(id) {
+                var el = document.getElementById(id);
+                if (el) el.classList.add("open");
+            }
+
+            function closeModal(id) {
+                var el = document.getElementById(id);
+                if (el) el.classList.remove("open");
+            }
+
+            function openConfirm(title, text, onConfirm) {
+                document.getElementById("confirm-title").textContent = title;
+                document.getElementById("confirm-text").textContent = text;
+                confirmCallback = onConfirm;
+                openModal("modal-confirm");
+            }
+
+            function switchTab(tabName) {
+                var tabs = ["lines", "matches", "players", "stats"];
+                for (var i = 0; i < tabs.length; i++) {
+                    var view = document.getElementById("view-" + tabs[i]);
+                    if (view) {
+                        view.classList.toggle("hidden", tabs[i] !== tabName);
+                    }
+                }
+                var btns = document.querySelectorAll(".tab-btn");
+                for (var b = 0; b < btns.length; b++) {
+                    btns[b].classList.toggle("active", btns[b].getAttribute("data-tab") === tabName);
+                }
+                renderAll();
+            }
+
+            /* =================================================================
+               RENDERÖINTI: TURNAUSVALITSIMET
+               ================================================================= */
+            function renderTournamentSelectors() {
+                var list = getTournamentsList();
+                var active = ensureActiveTournament();
+                var optionsHtml = "";
+                for (var i = 0; i < list.length; i++) {
+                    var d = list[i];
+                    optionsHtml += '<option value="' + esc(d) + '"' + (d === active ? " selected" : "") + '>Turnaus ' + esc(d) + '</option>';
+                }
+
+                var ids = ["active-tournament-lines", "active-tournament-players", "active-tournament-stats"];
+                for (var j = 0; j < ids.length; j++) {
+                    var sel = document.getElementById(ids[j]);
+                    if (sel) {
+                        sel.innerHTML = optionsHtml;
+                        sel.value = active;
+                    }
+                }
+
+                var scopeStatsSelect = document.getElementById("active-tournament-stats");
+                if (scopeStatsSelect) {
+                    scopeStatsSelect.classList.toggle("hidden", state.statsScope === "season");
+                }
+                document.getElementById("btn-scope-tournament").classList.toggle("active", state.statsScope === "tournament");
+                document.getElementById("btn-scope-season").classList.toggle("active", state.statsScope === "season");
+                document.getElementById("players-scope-note").textContent = "Muokkaat turnauksen " + active + " maaleja ja syöttöjä.";
+            }
+
+            /* =================================================================
+               RENDERÖINTI: KENTÄLLISET, MAALIVAHDIT, VAIHTOPENKKI & SIVUPALKKI
+               ================================================================= */
+            function renderSlotHtml(line, slotKey) {
+                var label = getPositionLabel(slotKey);
+                var pId = (line.slots && line.slots[slotKey]) ? line.slots[slotKey] : null;
+                var p = getPlayer(pId);
+
+                if (!p) {
+                    return (
+                        '<div class="slot-card empty" data-assign-type="line" data-line-id="' + esc(line.id) + '" data-slot-key="' + esc(slotKey) + '">' +
+                            '<div style="font-size:0.74rem; font-weight:900; opacity:0.9;">' + esc(label) + '</div>' +
+                            '<div style="font-size:0.78rem; font-weight:700;">+ Valitse pelaaja</div>' +
+                        '</div>'
+                    );
+                }
+
+                var ts = getPlayerTournamentStats(p.id, state.activeTournament);
+                var g = ts.goals;
+                var a = ts.assists;
+                var pts = g + a;
+
+                return (
+                    '<div class="slot-card" draggable="true" data-drag-player="' + esc(p.id) + '" data-assign-type="line" data-line-id="' + esc(line.id) + '" data-slot-key="' + esc(slotKey) + '">' +
+                        '<div class="slot-top">' +
+                            '<span class="pos-badge">' + esc(label) + '</span>' +
+                            '<span class="player-num">' + esc(formatNum(p.number)) + '</span>' +
+                        '</div>' +
+                        '<div class="player-name">' + esc(p.name) + '</div>' +
+                        '<div class="slot-stats">' +
+                            '<span class="mini-stat">M' +
+                                '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-type="goals" data-stat-delta="-1">-</button>' +
+                                '<span>' + g + '</span>' +
+                                '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-type="goals" data-stat-delta="1">+</button>' +
+                            '</span>' +
+                            '<span class="mini-stat">S' +
+                                '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-type="assists" data-stat-delta="-1">-</button>' +
+                                '<span>' + a + '</span>' +
+                                '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-type="assists" data-stat-delta="1">+</button>' +
+                            '</span>' +
+                            '<span class="points-pill">' + pts + ' P</span>' +
+                        '</div>' +
+                    '</div>'
+                );
+            }
+
+            function renderGoalieSlotHtml(slotKey, label) {
+                var p = getPlayer(state.goalies[slotKey]);
+                if (!p) {
+                    return (
+                        '<div class="slot-card goalie-empty" data-assign-type="goalie" data-slot-key="' + esc(slotKey) + '">' +
+                            '<div style="font-size:0.74rem; font-weight:900; color:var(--warn);">' + esc(label) + '</div>' +
+                            '<div style="font-size:0.84rem; font-weight:700;">+ Valitse maalivahti</div>' +
+                        '</div>'
+                    );
+                }
+                return (
+                    '<div class="slot-card goalie-filled" draggable="true" data-drag-player="' + esc(p.id) + '" data-assign-type="goalie" data-slot-key="' + esc(slotKey) + '">' +
+                        '<div class="slot-top">' +
+                            '<span class="pos-badge goalie">' + esc(label) + '</span>' +
+                            '<span class="player-num">' + esc(formatNum(p.number)) + '</span>' +
+                        '</div>' +
+                        '<div class="player-name">' + esc(p.name) + '</div>' +
+                        '<div style="font-size:0.74rem; color:#92400e; font-weight:700;">Napauta tai raahaa vaihtaaksesi</div>' +
+                    '</div>'
+                );
+            }
+
+            function renderActivePlayersSidebar() {
+                var active = getActivePlayers();
+                var countEl = document.getElementById("active-players-count");
+                var listEl = document.getElementById("active-players-list");
+                if (!countEl || !listEl) return;
+
+                countEl.textContent = active.length;
+
+                if (active.length === 0) {
+                    listEl.innerHTML = '<p class="section-subtitle">Ei aktiivisia pelaajia vielä. Lisää pelaajia kentällisiin tai maalivahdeiksi, niin he ilmestyvät tähän listaan.</p>';
+                    return;
+                }
+
+                var activeTour = ensureActiveTournament();
+                var html = "";
+                for (var i = 0; i < active.length; i++) {
+                    var p = active[i];
+                    var ts = getPlayerTournamentStats(p.id, activeTour);
+                    var g = ts.goals;
+                    var a = ts.assists;
+                    var pts = g + a;
+                    var assign = getPlayerAssignment(p.id);
+                    var badgeCls = assign.indexOf("MV") === 0 ? "badge-away" : "badge-line";
+
+                    html +=
+                        '<div class="active-player-item">' +
+                            '<div class="active-player-top">' +
+                                '<div class="active-player-info">' +
+                                    '<span class="bench-num">' + esc(p.number !== "" ? p.number : "-") + '</span>' +
+                                    '<span class="active-player-name" title="' + esc(p.name) + '">' + esc(p.name) + '</span>' +
+                                '</div>' +
+                                '<span class="badge ' + badgeCls + '">' + esc(assign) + '</span>' +
+                            '</div>' +
+                            '<div class="active-player-stats">' +
+                                '<span class="mini-stat">M' +
+                                    '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-type="goals" data-stat-delta="-1" aria-label="Vähennä maali">-</button>' +
+                                    '<span style="min-width:14px; text-align:center;">' + g + '</span>' +
+                                    '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-type="goals" data-stat-delta="1" aria-label="Lisää maali">+</button>' +
+                                '</span>' +
+                                '<span class="mini-stat">S' +
+                                    '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-type="assists" data-stat-delta="-1" aria-label="Vähennä syöttö">-</button>' +
+                                    '<span style="min-width:14px; text-align:center;">' + a + '</span>' +
+                                    '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-type="assists" data-stat-delta="1" aria-label="Lisää syöttö">+</button>' +
+                                '</span>' +
+                                '<span class="points-pill">' + pts + ' P</span>' +
+                            '</div>' +
+                        '</div>';
+                }
+                listEl.innerHTML = html;
+            }
+
+            function renderLinesView() {
+                var linesContainer = document.getElementById("lines-container");
+                var linesHtml = "";
+                for (var i = 0; i < state.lines.length; i++) {
+                    var line = state.lines[i];
+                    linesHtml +=
+                        '<div class="line-card">' +
+                            '<div class="line-header">' +
+                                '<input class="line-name-input" type="text" value="' + esc(line.name) + '" data-rename-line="' + esc(line.id) + '" aria-label="Kentällisen nimi">' +
+                                '<div class="line-controls">' +
+                                    '<button type="button" class="btn btn-danger-soft btn-sm" data-delete-line="' + esc(line.id) + '" title="Poista kentällinen">Poista</button>' +
+                                '</div>' +
+                            '</div>' +
+                            '<div class="rink">' +
+                                '<div class="rink-circle"></div>' +
+                                '<div class="rink-row stacked">' +
+                                    renderSlotHtml(line, "vh") +
+                                    renderSlotHtml(line, "oh") +
+                                '</div>' +
+                                '<div class="rink-row">' +
+                                    renderSlotHtml(line, "vp") +
+                                    renderSlotHtml(line, "op") +
+                                '</div>' +
+                            '</div>' +
+                        '</div>';
+                }
+                linesContainer.innerHTML = linesHtml;
+
+                // Maalivahdit kentällisten jälkeen
+                document.getElementById("goalies-container").innerHTML =
+                    renderGoalieSlotHtml("starter", "Aloittava MV") +
+                    renderGoalieSlotHtml("backup", "Varamaalivahti");
+
+                // Vaihtopenkki
+                var bench = getBenchPlayers();
+                document.getElementById("bench-count").textContent = bench.length + " pelaajaa";
+                var benchEl = document.getElementById("bench-container");
+                if (bench.length === 0) {
+                    benchEl.innerHTML = '<p class="section-subtitle">Kaikki pelaajat on sijoitettu kentälle tai maalivahdeiksi.</p>';
+                } else {
+                    var bHtml = "";
+                    for (var b = 0; b < bench.length; b++) {
+                        var bp = bench[b];
+                        bHtml +=
+                            '<span class="bench-chip" draggable="true" data-drag-player="' + esc(bp.id) + '">' +
+                                '<span class="bench-num">' + esc(bp.number !== "" ? bp.number : "-") + '</span>' +
+                                '<span>' + esc(bp.name) + '</span>' +
+                            '</span>';
+                    }
+                    benchEl.innerHTML = bHtml;
+                }
+
+                // Oikea sivupalkki: aktiiviset pelaajat
+                renderActivePlayersSidebar();
+            }
+
+            /* =================================================================
+               RENDERÖINTI: OTTELUT
+               ================================================================= */
+            function renderMatchesView() {
+                var container = document.getElementById("matches-container");
+                var groups = [];
+                var groupMap = {};
+
+                for (var i = 0; i < state.matches.length; i++) {
+                    var m = state.matches[i];
+                    var key = m.date + "||" + m.series;
+                    if (!groupMap[key]) {
+                        groupMap[key] = { date: m.date, series: m.series, matches: [] };
+                        groups.push(groupMap[key]);
+                    }
+                    groupMap[key].matches.push(m);
+                }
+
+                var html = "";
+                for (var g = 0; g < groups.length; g++) {
+                    var grp = groups[g];
+                    html +=
+                        '<div class="match-group">' +
+                            '<div class="match-group-header">' +
+                                '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+                                    '<span class="date-pill">' + esc(grp.date) + '</span>' +
+                                    '<span class="series-title">' + esc(grp.series) + '</span>' +
+                                '</div>' +
+                                '<span class="badge badge-neutral">' + grp.matches.length + ' ottelua</span>' +
+                            '</div>';
+
+                    for (var j = 0; j < grp.matches.length; j++) {
+                        var match = grp.matches[j];
+                        var isHome = match.type === "Koti";
+                        var winsText = getPeriodWinsText(match);
+                        var p1hVal = (match.p1Home !== undefined && match.p1Home !== null) ? match.p1Home : "";
+                        var p1aVal = (match.p1Away !== undefined && match.p1Away !== null) ? match.p1Away : "";
+                        var p2hVal = (match.p2Home !== undefined && match.p2Home !== null) ? match.p2Home : "";
+                        var p2aVal = (match.p2Away !== undefined && match.p2Away !== null) ? match.p2Away : "";
+
+                        html +=
+                            '<div class="match-item">' +
+                                '<div class="match-top">' +
+                                    '<div class="match-info">' +
+                                        '<div class="match-time">' + esc(match.time) + '</div>' +
+                                        '<div>' +
+                                            '<div class="match-teams">' + esc(match.home) + ' – ' + esc(match.away) + '</div>' +
+                                            '<div class="badges-row">' +
+                                                '<span class="badge ' + (isHome ? "badge-home" : "badge-away") + '">' + esc(match.type) + '</span>' +
+                                                '<span class="badge badge-neutral">' + esc(match.format) + '</span>' +
+                                            '</div>' +
+                                        '</div>' +
+                                    '</div>' +
+                                    '<button type="button" class="btn btn-danger-soft btn-sm" data-delete-match="' + esc(match.id) + '" title="Poista ottelu">Poista</button>' +
+                                '</div>' +
+                                '<div class="periods-row">' +
+                                    '<div class="period-box">' +
+                                        '<span class="period-label">1. erä:</span>' +
+                                        '<input class="score-input" type="number" min="0" inputmode="numeric" placeholder="0" value="' + esc(p1hVal) + '" data-match-field="p1Home" data-match-id="' + esc(match.id) + '" aria-label="1. erä koti">' +
+                                        '<span class="score-sep">–</span>' +
+                                        '<input class="score-input" type="number" min="0" inputmode="numeric" placeholder="0" value="' + esc(p1aVal) + '" data-match-field="p1Away" data-match-id="' + esc(match.id) + '" aria-label="1. erä vieras">' +
+                                    '</div>' +
+                                    '<div class="period-box">' +
+                                        '<span class="period-label">2. erä:</span>' +
+                                        '<input class="score-input" type="number" min="0" inputmode="numeric" placeholder="0" value="' + esc(p2hVal) + '" data-match-field="p2Home" data-match-id="' + esc(match.id) + '" aria-label="2. erä koti">' +
+                                        '<span class="score-sep">–</span>' +
+                                        '<input class="score-input" type="number" min="0" inputmode="numeric" placeholder="0" value="' + esc(p2aVal) + '" data-match-field="p2Away" data-match-id="' + esc(match.id) + '" aria-label="2. erä vieras">' +
+                                    '</div>' +
+                                    '<span class="period-wins-badge' + (winsText ? '' : ' hidden') + '" id="wins-' + esc(match.id) + '">' + esc(winsText) + '</span>' +
+                                '</div>' +
+                                '<div class="match-note-row">' +
+                                    '<input class="input" type="text" placeholder="Muistiinpano (esim. kenttä, pukukoppi)" value="' + esc(match.note || "") + '" data-match-field="note" data-match-id="' + esc(match.id) + '">' +
+                                '</div>' +
+                            '</div>';
+                    }
+                    html += '</div>';
+                }
+
+                container.innerHTML = html;
+            }
+
+            /* =================================================================
+               RENDERÖINTI: PELAAJAT
+               ================================================================= */
+            function renderPlayersView() {
+                var tbody = document.getElementById("players-tbody");
+                if (state.players.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center" style="padding:24px; color:var(--text-muted);">Ei pelaajia. Lisää pelaaja tai paina "Lataa oletuspelaajat".</td></tr>';
+                    return;
+                }
+
+                var activeTour = ensureActiveTournament();
+                var html = "";
+                for (var i = 0; i < state.players.length; i++) {
+                    var p = state.players[i];
+                    var ts = getPlayerTournamentStats(p.id, activeTour);
+                    var ss = getPlayerSeasonStats(p.id);
+                    var g = ts.goals;
+                    var a = ts.assists;
+                    var tPts = g + a;
+                    var sPts = ss.goals + ss.assists;
+                    var assign = getPlayerAssignment(p.id);
+                    var assignCls = assign === "Penkki" ? "badge-neutral" : (assign.indexOf("MV") === 0 ? "badge-away" : "badge-line");
+
+                    html +=
+                        '<tr>' +
+                            '<td><span class="num-circle">' + esc(p.number !== "" ? p.number : "-") + '</span></td>' +
+                            '<td>' +
+                                '<div style="font-weight:800;">' + esc(p.name) + '</div>' +
+                                (p.pref ? ('<div style="font-size:0.72rem; color:var(--text-muted);">Toive: ' + esc(p.pref) + '</div>') : '') +
+                            '</td>' +
+                            '<td><span class="badge ' + assignCls + '">' + esc(assign) + '</span></td>' +
+                            '<td class="text-center">' +
+                                '<span class="mini-stat">' +
+                                    '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-type="goals" data-stat-delta="-1">-</button>' +
+                                    '<span style="min-width:16px;">' + g + '</span>' +
+                                    '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-type="goals" data-stat-delta="1">+</button>' +
+                                '</span>' +
+                            '</td>' +
+                            '<td class="text-center">' +
+                                '<span class="mini-stat">' +
+                                    '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-type="assists" data-stat-delta="-1">-</button>' +
+                                    '<span style="min-width:16px;">' + a + '</span>' +
+                                    '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-type="assists" data-stat-delta="1">+</button>' +
+                                '</span>' +
+                            '</td>' +
+                            '<td class="text-center">' +
+                                '<span class="points-pill">' + tPts + '</span>' +
+                                ' <span style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">(' + sPts + ')</span>' +
+                            '</td>' +
+                            '<td class="text-right" style="white-space:nowrap;">' +
+                                '<button type="button" class="btn btn-soft btn-sm" data-edit-player="' + esc(p.id) + '">Muokkaa</button> ' +
+                                '<button type="button" class="btn btn-danger-soft btn-sm" data-delete-player="' + esc(p.id) + '">Poista</button>' +
+                            '</td>' +
+                        '</tr>';
+                }
+                tbody.innerHTML = html;
+            }
+
+            /* =================================================================
+               RENDERÖINTI: PISTEPÖRSSI & MAALILOKI (TURNAUS / KOKO KAUSI)
+               ================================================================= */
+            function renderStatsView() {
+                var isSeason = state.statsScope === "season";
+                var activeTour = ensureActiveTournament();
+
+                document.getElementById("stats-table-title").textContent = isSeason
+                    ? "Pistepörssi – Koko kausi (2026–2027)"
+                    : "Pistepörssi – Turnaus " + activeTour;
+
+                document.getElementById("btn-reset-stats").textContent = isSeason
+                    ? "Nollaa kauden tilastot"
+                    : "Nollaa turnauksen tilastot";
+
+                document.getElementById("log-title").textContent = isSeason
+                    ? "Maaliloki – Koko kausi"
+                    : "Maaliloki – Turnaus " + activeTour;
+
+                var totalG = 0;
+                var totalA = 0;
+                var rows = [];
+                for (var i = 0; i < state.players.length; i++) {
+                    var p = state.players[i];
+                    var st = isSeason ? getPlayerSeasonStats(p.id) : getPlayerTournamentStats(p.id, activeTour);
+                    totalG += st.goals;
+                    totalA += st.assists;
+                    rows.push({ player: p, goals: st.goals, assists: st.assists, points: st.goals + st.assists });
+                }
+
+                document.getElementById("total-goals").textContent = totalG;
+                document.getElementById("total-assists").textContent = totalA;
+                document.getElementById("total-points").textContent = totalG + totalA;
+
+                rows.sort(function (a, b) {
+                    if (b.points !== a.points) return b.points - a.points;
+                    if (b.goals !== a.goals) return b.goals - a.goals;
+                    return a.player.name.localeCompare(b.player.name, "fi");
+                });
+
+                var tbody = document.getElementById("stats-tbody");
+                var sHtml = "";
+                for (var r = 0; r < rows.length; r++) {
+                    var row = rows[r];
+                    sHtml +=
+                        '<tr>' +
+                            '<td style="font-weight:800; color:var(--text-muted);">' + (r + 1) + '.</td>' +
+                            '<td style="font-weight:800;">' + esc(formatNum(row.player.number)) + ' ' + esc(row.player.name) + '</td>' +
+                            '<td class="text-center" style="font-weight:700;">' + row.goals + '</td>' +
+                            '<td class="text-center" style="font-weight:700;">' + row.assists + '</td>' +
+                            '<td class="text-center"><span class="points-pill">' + row.points + '</span></td>' +
+                        '</tr>';
+                }
+                tbody.innerHTML = sHtml;
+
+                var filteredLog = [];
+                var allLog = state.eventLog || [];
+                for (var k = 0; k < allLog.length; k++) {
+                    var ev = allLog[k];
+                    if (isSeason || !ev.tournament || ev.tournament === activeTour) {
+                        filteredLog.push(ev);
+                    }
+                }
+
+                var logEl = document.getElementById("event-log");
+                if (filteredLog.length === 0) {
+                    logEl.innerHTML = '<p class="section-subtitle">Ei kirjattuja maaleja tässä näkymässä vielä.</p>';
+                } else {
+                    var lHtml = "";
+                    for (var f = 0; f < filteredLog.length; f++) {
+                        var lev = filteredLog[f];
+                        var scorer = getPlayer(lev.scorerId);
+                        var assister = getPlayer(lev.assistId);
+                        lHtml +=
+                            '<div class="log-item">' +
+                                '<div>' +
+                                    (lev.tournament ? ('<span class="badge badge-neutral" style="margin-right:6px;">' + esc(lev.tournament) + '</span>') : '') +
+                                    '<strong>' + esc(lev.time || "") + '</strong> &bull; Maali: <strong>' + esc(scorer ? scorer.name : "Poistettu pelaaja") + '</strong>' +
+                                    (assister ? (' <span style="color:var(--text-muted);">(syöttö: ' + esc(assister.name) + ')</span>') : '') +
+                                '</div>' +
+                                '<button type="button" class="btn btn-danger-soft btn-sm" data-delete-log="' + esc(lev.id) + '" title="Poista merkintä">Poista</button>' +
+                            '</div>';
+                    }
+                    logEl.innerHTML = lHtml;
+                }
+            }
+
+            function renderAll() {
+                ensureActiveTournament();
+                renderTournamentSelectors();
+                document.getElementById("badge-matches").textContent = state.matches.length;
+                document.getElementById("badge-players").textContent = state.players.length;
+                renderLinesView();
+                renderMatchesView();
+                renderPlayersView();
+                renderStatsView();
+            }
+
+            /* =================================================================
+               MODAALIT & WHATSAPP-KOPIOINTI
+               ================================================================= */
+            function openAssignModal(type, lineId, slotKey) {
+                activeAssignTarget = { type: type, lineId: lineId || null, slotKey: slotKey };
+                var title = "Valitse pelaaja";
+                var currentOccupant = null;
+
+                if (type === "goalie") {
+                    title = slotKey === "starter" ? "Aloittava maalivahti" : "Varamaalivahti";
+                    currentOccupant = state.goalies[slotKey] || null;
+                } else {
+                    var line = findLine(lineId);
+                    if (line) {
+                        title = line.name + " – " + getPositionLabel(slotKey);
+                        currentOccupant = line.slots ? (line.slots[slotKey] || null) : null;
+                    }
+                }
+
+                document.getElementById("modal-assign-title").textContent = title;
+                document.getElementById("btn-clear-slot").style.visibility = currentOccupant ? "visible" : "hidden";
+
+                var sorted = state.players.slice().sort(function (a, b) {
+                    var aFree = getPlayerAssignment(a.id) === "Penkki" ? 0 : 1;
+                    var bFree = getPlayerAssignment(b.id) === "Penkki" ? 0 : 1;
+                    if (aFree !== bFree) return aFree - bFree;
+                    return a.name.localeCompare(b.name, "fi");
+                });
+
+                var activeTour = ensureActiveTournament();
+                var listEl = document.getElementById("modal-assign-list");
+                var html = "";
+                for (var i = 0; i < sorted.length; i++) {
+                    var p = sorted[i];
+                    var ts = getPlayerTournamentStats(p.id, activeTour);
+                    var assign = getPlayerAssignment(p.id);
+                    var isSel = p.id === currentOccupant;
+                    var badgeCls = assign === "Penkki" ? "badge-neutral" : (assign.indexOf("MV") === 0 ? "badge-away" : "badge-line");
+                    html +=
+                        '<button type="button" class="pick-btn ' + (isSel ? "selected" : "") + '" data-pick-player="' + esc(p.id) + '">' +
+                            '<div style="display:flex; align-items:center; gap:10px;">' +
+                                '<span class="num-circle">' + esc(p.number !== "" ? p.number : "-") + '</span>' +
+                                '<div>' +
+                                    '<div style="font-weight:800; font-size:0.9rem;">' + esc(p.name) + (isSel ? " (nykyinen)" : "") + '</div>' +
+                                    '<div style="font-size:0.74rem; color:var(--text-muted);">Turnaus M: ' + ts.goals + ' &bull; S: ' + ts.assists + '</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<span class="badge ' + badgeCls + '">' + esc(assign) + '</span>' +
+                        '</button>';
+                }
+                listEl.innerHTML = html;
+                openModal("modal-assign");
+            }
+
+            function openGoalModal() {
+                if (state.players.length === 0) {
+                    showToast("Lisää ensin pelaajia!");
+                    return;
+                }
+                var tList = getTournamentsList();
+                var activeTour = ensureActiveTournament();
+                var tOptions = "";
+                for (var t = 0; t < tList.length; t++) {
+                    var d = tList[t];
+                    tOptions += '<option value="' + esc(d) + '"' + (d === activeTour ? " selected" : "") + '>Turnaus ' + esc(d) + '</option>';
+                }
+                document.getElementById("goal-tournament").innerHTML = tOptions;
+
+                var options = "";
+                for (var i = 0; i < state.players.length; i++) {
+                    var p = state.players[i];
+                    options += '<option value="' + esc(p.id) + '">' + esc(formatNum(p.number)) + ' ' + esc(p.name) + '</option>';
+                }
+                document.getElementById("goal-scorer").innerHTML = options;
+                document.getElementById("goal-assist").innerHTML = '<option value="">-- Ei syöttäjää --</option>' + options;
+                openModal("modal-goal");
+            }
+
+            function copyLinesToClipboard() {
+                var text = "SÄÄKSJÄRVEN LOISKE U11 – KENTÄLLISET\n";
+                text += "Turnaus: " + ensureActiveTournament() + "\n";
+                text += "=====================================\n\n";
+                var keys = ["vh", "oh", "vp", "op"];
+                for (var i = 0; i < state.lines.length; i++) {
+                    var line = state.lines[i];
+                    text += line.name.toUpperCase() + ":\n";
+                    for (var k = 0; k < keys.length; k++) {
+                        var sk = keys[k];
+                        var p = line.slots ? getPlayer(line.slots[sk]) : null;
+                        var lbl = getPositionLabel(sk);
+                        text += "  " + lbl + ": " + (p ? (formatNum(p.number) + " " + p.name) : "-") + "\n";
+                    }
+                    text += "\n";
+                }
+
+                var st = getPlayer(state.goalies.starter);
+                var bk = getPlayer(state.goalies.backup);
+                text += "MAALIVAHDIT:\n";
+                text += "  Aloittava MV: " + (st ? (formatNum(st.number) + " " + st.name) : "-") + "\n";
+                text += "  Varamaalivahti: " + (bk ? (formatNum(bk.number) + " " + bk.name) : "-") + "\n";
+
+                var bench = getBenchPlayers();
+                if (bench.length > 0) {
+                    var bNames = [];
+                    for (var b = 0; b < bench.length; b++) {
+                        bNames.push(formatNum(bench[b].number) + " " + bench[b].name);
+                    }
+                    text += "\nVaihtopenkki: " + bNames.join(", ") + "\n";
+                }
+
+                var ta = document.createElement("textarea");
+                ta.value = text;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand("copy");
+                    showToast("Kentälliset kopioitu leikepöydälle!");
+                } catch (err) {
+                    showToast("Kopiointi epäonnistui");
+                }
+                document.body.removeChild(ta);
+            }
+
+            /* =================================================================
+               TAPAHTUMAKUUNTELIJAT
+               ================================================================= */
+            function setupEventListeners() {
+                var tabBtns = document.querySelectorAll(".tab-btn");
+                for (var t = 0; t < tabBtns.length; t++) {
+                    (function (btn) {
+                        btn.addEventListener("click", function () {
+                            switchTab(btn.getAttribute("data-tab"));
+                        });
+                    })(tabBtns[t]);
+                }
+
+                var tourSelIds = ["active-tournament-lines", "active-tournament-players", "active-tournament-stats"];
+                for (var ts = 0; ts < tourSelIds.length; ts++) {
+                    (function (selId) {
+                        document.getElementById(selId).addEventListener("change", function (e) {
+                            state.activeTournament = e.target.value;
+                            saveState();
+                            renderAll();
+                            showToast("Aktiivinen turnaus: " + state.activeTournament);
+                        });
+                    })(tourSelIds[ts]);
+                }
+
+                document.getElementById("btn-scope-tournament").addEventListener("click", function () {
+                    state.statsScope = "tournament";
+                    saveState();
+                    renderAll();
+                });
+
+                document.getElementById("btn-scope-season").addEventListener("click", function () {
+                    state.statsScope = "season";
+                    saveState();
+                    renderAll();
+                });
+
+                document.getElementById("btn-open-goal").addEventListener("click", openGoalModal);
+                document.getElementById("btn-copy-whatsapp").addEventListener("click", copyLinesToClipboard);
+
+                document.getElementById("btn-all-to-bench").addEventListener("click", function () {
+                    openConfirm("Kaikki penkille?", "Tyhjennetäänkö kaikki kentälliset ja maalivahtipaikat? Pelaajat siirtyvät vaihtopenkille.", function () {
+                        for (var i = 0; i < state.lines.length; i++) {
+                            state.lines[i].slots = { vh: null, oh: null, vp: null, op: null };
+                        }
+                        state.goalies = { starter: null, backup: null };
+                        saveState();
+                        renderAll();
+                        showToast("Kaikki pelaajat siirretty penkille");
+                    });
+                });
+
+                document.getElementById("btn-add-line").addEventListener("click", function () {
+                    var num = state.lines.length + 1;
+                    state.lines.push({
+                        id: uid("line"),
+                        name: num + ". Kenttä",
+                        slots: { vh: null, oh: null, vp: null, op: null }
+                    });
+                    saveState();
+                    renderAll();
+                    showToast(num + ". Kenttä lisätty");
+                });
+
+                document.getElementById("btn-open-add-match").addEventListener("click", function () {
+                    openModal("modal-match");
+                });
+
+                document.getElementById("btn-reset-matches").addEventListener("click", function () {
+                    openConfirm("Palauta oletusottelut?", "Kaikki 18 oletusottelua palautetaan ja mahdolliset syötetyt erätulokset tyhjennetään.", function () {
+                        state.matches = getDefaultMatches();
+                        ensureActiveTournament();
+                        saveState();
+                        renderAll();
+                        showToast("Oletusottelut palautettu");
+                    });
+                });
+
+                document.getElementById("btn-load-default-players").addEventListener("click", function () {
+                    openConfirm("Lataa oletuspelaajat?", "Palauttaa alkuperäiset 15 pelaajaa ja 3 oletuskentällistä.", function () {
+                        state.players = getDefaultPlayers();
+                        state.lines = getDefaultLines();
+                        state.goalies = { starter: null, backup: null };
+                        saveState();
+                        renderAll();
+                        showToast("Oletuspelaajat ladattu");
+                    });
+                });
+
+                document.getElementById("btn-reset-stats").addEventListener("click", function () {
+                    if (state.statsScope === "season") {
+                        openConfirm("Nollaa kauden tilastot?", "Kaikkien turnausten maalit, syötöt ja maaliloki nollataan.", function () {
+                            state.tournamentStats = {};
+                            state.eventLog = [];
+                            saveState();
+                            renderAll();
+                            showToast("Kauden tilastot nollattu");
+                        });
+                    } else {
+                        var tKey = ensureActiveTournament();
+                        openConfirm("Nollaa turnauksen tilastot?", "Nollataanko turnauksen " + tKey + " maalit, syötöt ja lokimerkinnät?", function () {
+                            if (state.tournamentStats && state.tournamentStats[tKey]) {
+                                delete state.tournamentStats[tKey];
+                            }
+                            state.eventLog = state.eventLog.filter(function (ev) { return ev.tournament !== tKey; });
+                            saveState();
+                            renderAll();
+                            showToast("Turnauksen " + tKey + " tilastot nollattu");
+                        });
+                    }
+                });
+
+                document.getElementById("btn-clear-log").addEventListener("click", function () {
+                    if (state.statsScope === "season") {
+                        state.eventLog = [];
+                        showToast("Koko maaliloki tyhjennetty");
+                    } else {
+                        var tKey = ensureActiveTournament();
+                        state.eventLog = state.eventLog.filter(function (ev) { return ev.tournament !== tKey; });
+                        showToast("Turnauksen " + tKey + " maaliloki tyhjennetty");
+                    }
+                    saveState();
+                    renderStatsView();
+                });
+
+                document.getElementById("btn-clear-slot").addEventListener("click", function () {
+                    if (!activeAssignTarget) return;
+                    if (activeAssignTarget.type === "goalie") {
+                        state.goalies[activeAssignTarget.slotKey] = null;
+                    } else {
+                        var line = findLine(activeAssignTarget.lineId);
+                        if (line && line.slots) {
+                            line.slots[activeAssignTarget.slotKey] = null;
+                        }
+                    }
+                    saveState();
+                    renderAll();
+                    closeModal("modal-assign");
+                    showToast("Paikka tyhjennetty");
+                });
+
+                document.getElementById("btn-confirm-ok").addEventListener("click", function () {
+                    if (typeof confirmCallback === "function") {
+                        var cb = confirmCallback;
+                        confirmCallback = null;
+                        cb();
+                    }
+                    closeModal("modal-confirm");
+                });
+
+                document.getElementById("player-form").addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    var name = document.getElementById("player-name-input").value.trim();
+                    var num = document.getElementById("player-number-input").value.trim();
+                    var pref = document.getElementById("player-pref-input").value;
+                    if (!name) return;
+
+                    if (editingPlayerId) {
+                        var ep = getPlayer(editingPlayerId);
+                        if (ep) {
+                            ep.name = name;
+                            ep.number = num;
+                            ep.pref = pref;
+                            showToast("Pelaaja päivitetty");
+                        }
+                        editingPlayerId = null;
+                        document.getElementById("player-form-title").textContent = "+ Lisää pelaaja";
+                        document.getElementById("player-submit-btn").textContent = "Lisää pelaaja";
+                        document.getElementById("btn-cancel-edit").classList.add("hidden");
+                    } else {
+                        state.players.push({ id: uid("p"), name: name, number: num, pref: pref });
+                        showToast(name + " lisätty");
+                    }
+                    e.target.reset();
+                    saveState();
+                    renderAll();
+                });
+
+                document.getElementById("btn-cancel-edit").addEventListener("click", function () {
+                    editingPlayerId = null;
+                    document.getElementById("player-form").reset();
+                    document.getElementById("player-form-title").textContent = "+ Lisää pelaaja";
+                    document.getElementById("player-submit-btn").textContent = "Lisää pelaaja";
+                    document.getElementById("btn-cancel-edit").classList.add("hidden");
+                });
+
+                document.getElementById("goal-form").addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    var tourDate = document.getElementById("goal-tournament").value || ensureActiveTournament();
+                    var scorerId = document.getElementById("goal-scorer").value;
+                    var assistId = document.getElementById("goal-assist").value;
+                    var scorer = getPlayer(scorerId);
+                    if (!scorer) return;
+
+                    state.activeTournament = tourDate;
+                    adjustPlayerTournamentStat(scorerId, tourDate, "goals", 1);
+
+                    var validAssistId = null;
+                    if (assistId && assistId !== scorerId) {
+                        var assister = getPlayer(assistId);
+                        if (assister) {
+                            adjustPlayerTournamentStat(assistId, tourDate, "assists", 1);
+                            validAssistId = assistId;
+                        }
+                    }
+
+                    var now = new Date();
+                    var hh = String(now.getHours()).padStart(2, "0");
+                    var mm = String(now.getMinutes()).padStart(2, "0");
+                    state.eventLog.unshift({
+                        id: uid("ev"),
+                        tournament: tourDate,
+                        time: hh + ":" + mm,
+                        scorerId: scorerId,
+                        assistId: validAssistId
+                    });
+
+                    saveState();
+                    renderAll();
+                    closeModal("modal-goal");
+                    showToast("Maali kirjattu (" + tourDate + "): " + scorer.name);
+                });
+
+                document.getElementById("match-form").addEventListener("submit", function (e) {
+                    e.preventDefault();
+                    var mDate = document.getElementById("m-date").value.trim();
+                    state.matches.push({
+                        id: uid("m"),
+                        date: mDate,
+                        time: document.getElementById("m-time").value.trim(),
+                        series: document.getElementById("m-series").value.trim(),
+                        home: document.getElementById("m-home").value.trim(),
+                        away: document.getElementById("m-away").value.trim(),
+                        type: document.getElementById("m-type").value,
+                        format: document.getElementById("m-format").value.trim() || "Erävoittomalli",
+                        p1Home: "",
+                        p1Away: "",
+                        p2Home: "",
+                        p2Away: "",
+                        note: ""
+                    });
+                    document.getElementById("m-away").value = "";
+                    saveState();
+                    renderAll();
+                    closeModal("modal-match");
+                    showToast("Ottelu lisätty");
+                });
+
+                document.addEventListener("click", function (e) {
+                    var target = e.target;
+
+                    var closeBtn = target.closest("[data-close]");
+                    if (closeBtn) {
+                        closeModal(closeBtn.getAttribute("data-close"));
+                        return;
+                    }
+
+                    var statBtn = target.closest("[data-stat-pid]");
+                    if (statBtn) {
+                        e.stopPropagation();
+                        var pId = statBtn.getAttribute("data-stat-pid");
+                        var st = statBtn.getAttribute("data-stat-type");
+                        var delta = parseInt(statBtn.getAttribute("data-stat-delta"), 10);
+                        if (pId && !isNaN(delta)) {
+                            adjustPlayerTournamentStat(pId, state.activeTournament, st, delta);
+                            saveState();
+                            renderAll();
+                        }
+                        return;
+                    }
+
+                    var delLineBtn = target.closest("[data-delete-line]");
+                    if (delLineBtn) {
+                        var dlId = delLineBtn.getAttribute("data-delete-line");
+                        var dl = findLine(dlId);
+                        if (dl) {
+                            openConfirm("Poista kentällinen?", "Poistetaanko \"" + dl.name + "\"? Pelaajat palaavat penkille.", function () {
+                                state.lines = state.lines.filter(function (item) { return item.id !== dlId; });
+                                saveState();
+                                renderAll();
+                                showToast("Kentällinen poistettu");
+                            });
+                        }
+                        return;
+                    }
+
+                    var slotCard = target.closest("[data-assign-type]");
+                    if (slotCard) {
+                        openAssignModal(
+                            slotCard.getAttribute("data-assign-type"),
+                            slotCard.getAttribute("data-line-id"),
+                            slotCard.getAttribute("data-slot-key")
+                        );
+                        return;
+                    }
+
+                    var pickBtn = target.closest("[data-pick-player]");
+                    if (pickBtn && activeAssignTarget) {
+                        assignPlayerToTarget(pickBtn.getAttribute("data-pick-player"), activeAssignTarget);
+                        closeModal("modal-assign");
+                        return;
+                    }
+
+                    var delMatchBtn = target.closest("[data-delete-match]");
+                    if (delMatchBtn) {
+                        var dmId = delMatchBtn.getAttribute("data-delete-match");
+                        var dm = findMatch(dmId);
+                        if (dm) {
+                            openConfirm("Poista ottelu?", "Poistetaanko ottelu \"" + dm.home + " – " + dm.away + "\"?", function () {
+                                state.matches = state.matches.filter(function (m) { return m.id !== dmId; });
+                                ensureActiveTournament();
+                                saveState();
+                                renderAll();
+                                showToast("Ottelu poistettu");
+                            });
+                        }
+                        return;
+                    }
+
+                    var editBtn = target.closest("[data-edit-player]");
+                    if (editBtn) {
+                        var ep = getPlayer(editBtn.getAttribute("data-edit-player"));
+                        if (ep) {
+                            editingPlayerId = ep.id;
+                            document.getElementById("player-name-input").value = ep.name;
+                            document.getElementById("player-number-input").value = ep.number;
+                            document.getElementById("player-pref-input").value = ep.pref || "";
+                            document.getElementById("player-form-title").textContent = "Muokkaa pelaajaa";
+                            document.getElementById("player-submit-btn").textContent = "Tallenna";
+                            document.getElementById("btn-cancel-edit").classList.remove("hidden");
+                            document.getElementById("player-name-input").focus();
+                        }
+                        return;
+                    }
+
+                    var delPlayerBtn = target.closest("[data-delete-player]");
+                    if (delPlayerBtn) {
+                        var dpId = delPlayerBtn.getAttribute("data-delete-player");
+                        var dp = getPlayer(dpId);
+                        if (dp) {
+                            openConfirm("Poista pelaaja?", "Poistetaanko \"" + dp.name + "\" joukkueesta?", function () {
+                                removePlayerFromAllSlots(dpId);
+                                state.players = state.players.filter(function (pl) { return pl.id !== dpId; });
+                                saveState();
+                                renderAll();
+                                showToast("Pelaaja poistettu");
+                            });
+                        }
+                        return;
+                    }
+
+                    var delLogBtn = target.closest("[data-delete-log]");
+                    if (delLogBtn) {
+                        var logId = delLogBtn.getAttribute("data-delete-log");
+                        state.eventLog = state.eventLog.filter(function (ev) { return ev.id !== logId; });
+                        saveState();
+                        renderStatsView();
+                        showToast("Lokimerkintä poistettu");
+                        return;
+                    }
+                });
+
+                document.addEventListener("dragstart", function (e) {
+                    var el = e.target.closest("[data-drag-player]");
+                    if (el) {
+                        draggedPlayerId = el.getAttribute("data-drag-player");
+                        if (e.dataTransfer) {
+                            e.dataTransfer.setData("text/plain", draggedPlayerId);
+                        }
+                    }
+                });
+
+                document.addEventListener("dragover", function (e) {
+                    var slot = e.target.closest("[data-assign-type]");
+                    if (slot && draggedPlayerId) {
+                        e.preventDefault();
+                        slot.classList.add("drag-over");
+                    }
+                });
+
+                document.addEventListener("dragleave", function (e) {
+                    var slot = e.target.closest("[data-assign-type]");
+                    if (slot) {
+                        slot.classList.remove("drag-over");
+                    }
+                });
+
+                document.addEventListener("drop", function (e) {
+                    var slot = e.target.closest("[data-assign-type]");
+                    if (slot) {
+                        e.preventDefault();
+                        slot.classList.remove("drag-over");
+                        var pid = draggedPlayerId || (e.dataTransfer ? e.dataTransfer.getData("text/plain") : null);
+                        if (pid) {
+                            assignPlayerToTarget(pid, {
+                                type: slot.getAttribute("data-assign-type"),
+                                lineId: slot.getAttribute("data-line-id"),
+                                slotKey: slot.getAttribute("data-slot-key")
+                            });
+                        }
+                        draggedPlayerId = null;
+                    }
+                });
+
+                document.addEventListener("dragend", function () {
+                    draggedPlayerId = null;
+                    var overs = document.querySelectorAll(".drag-over");
+                    for (var i = 0; i < overs.length; i++) {
+                        overs[i].classList.remove("drag-over");
+                    }
+                });
+
+                document.addEventListener("input", function (e) {
+                    var t = e.target;
+                    if (t.hasAttribute("data-match-field")) {
+                        var mId = t.getAttribute("data-match-id");
+                        var mm = findMatch(mId);
+                        if (mm) {
+                            var field = t.getAttribute("data-match-field");
+                            mm[field] = t.value;
+                            saveState();
+                            if (field === "p1Home" || field === "p1Away" || field === "p2Home" || field === "p2Away") {
+                                var winsEl = document.getElementById("wins-" + mId);
+                                if (winsEl) {
+                                    var wText = getPeriodWinsText(mm);
+                                    winsEl.textContent = wText;
+                                    winsEl.classList.toggle("hidden", !wText);
+                                }
+                            }
+                        }
+                    }
+                });
+
+                document.addEventListener("change", function (e) {
+                    var t = e.target;
+                    if (t.hasAttribute("data-rename-line")) {
+                        var rl = findLine(t.getAttribute("data-rename-line"));
+                        if (rl && t.value.trim()) {
+                            rl.name = t.value.trim();
+                            saveState();
+                            renderPlayersView();
+                            renderActivePlayersSidebar();
+                        }
+                    }
+                });
+            }
+
+            /* =================================================================
+               KÄYNNISTYS (TURVALLINEN try/catch)
+               ================================================================= */
+            function init() {
+                try {
+                    loadState();
+                    setupEventListeners();
+                    renderAll();
+                } catch (err) {
+                    console.error("Alustusvirhe:", err);
+                }
+            }
+
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
