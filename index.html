@@ -2271,6 +2271,14 @@
                         '</div>'
                     );
                 }
+
+                var ts = state.activeMatchId
+                    ? getPlayerMatchStats(p.id, state.activeMatchId)
+                    : getPlayerTournamentStats(p.id, state.activeTournament);
+                var g = ts.goals;
+                var a = ts.assists;
+                var pts = g + a;
+
                 return (
                     '<div class="slot-card goalie-filled" draggable="true" data-drag-player="' + esc(p.id) + '" data-assign-type="goalie" data-slot-key="' + esc(slotKey) + '">' +
                         '<div class="slot-top">' +
@@ -2278,7 +2286,19 @@
                             '<span class="player-num">' + esc(formatNum(p.number)) + '</span>' +
                         '</div>' +
                         '<div class="player-name">' + esc(p.name) + '</div>' +
-                        '<div style="font-size:0.74rem; color:#92400e; font-weight:700;">Napauta tai raahaa vaihtaaksesi</div>' +
+                        '<div class="slot-stats">' +
+                            '<span class="mini-stat">M' +
+                                '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-scope="match" data-stat-type="goals" data-stat-delta="-1" aria-label="Vähennä maali">-</button>' +
+                                '<span>' + g + '</span>' +
+                                '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-scope="match" data-stat-type="goals" data-stat-delta="1" aria-label="Lisää maali">+</button>' +
+                            '</span>' +
+                            '<span class="mini-stat">S' +
+                                '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-scope="match" data-stat-type="assists" data-stat-delta="-1" aria-label="Vähennä syöttö">-</button>' +
+                                '<span>' + a + '</span>' +
+                                '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-scope="match" data-stat-type="assists" data-stat-delta="1" aria-label="Lisää syöttö">+</button>' +
+                            '</span>' +
+                            '<span class="points-pill">' + pts + ' P</span>' +
+                        '</div>' +
                     '</div>'
                 );
             }
