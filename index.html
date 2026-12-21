@@ -1163,6 +1163,9 @@
             <div class="header-actions">
                 <button type="button" class="btn btn-accent" id="btn-open-goal">+ Kirjaa maali</button>
                 <button type="button" class="btn btn-ghost-light" id="btn-copy-whatsapp">Kopioi</button>
+                <button type="button" class="btn btn-ghost-light" id="btn-export-json" title="Lataa varmuuskopio (JSON)">Vie</button>
+                <button type="button" class="btn btn-ghost-light" id="btn-import-json" title="Tuo varmuuskopio (JSON)">Tuo</button>
+                <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" aria-label="Tuo JSON-tiedosto">
             </div>
         </div>
         <nav class="tabs-nav" aria-label="Päävalikko">
@@ -1183,14 +1186,15 @@
              1. VÄLILEHTI: KENTÄLLISET
              ================================================================ -->
         <section id="view-lines" class="section-stack">
-            <!-- Aktiivinen turnaus -->
+            <!-- Aktiivinen turnaus & ottelu -->
             <div class="tournament-bar">
                 <div>
-                    <div class="tournament-bar-label">Aktiivinen turnaus (maalit &amp; syötöt)</div>
-                    <div class="section-subtitle">Kaikki + / - kirjaukset tallentuvat valitulle turnaukselle ja lasketaan automaattisesti kausitilastoon.</div>
+                    <div class="tournament-bar-label">Aktiivinen turnaus &amp; ottelu (maalit &amp; syötöt)</div>
+                    <div class="section-subtitle">Kaikki + / - kirjaukset tallentuvat valitulle ottelulle ja summautuvat automaattisesti turnaus- ja kausitilastoon.</div>
                 </div>
                 <div class="tournament-bar-controls">
                     <select class="input input-compact" id="active-tournament-lines" aria-label="Valitse aktiivinen turnaus"></select>
+                    <select class="input input-compact" id="active-match-lines" aria-label="Valitse aktiivinen ottelu"></select>
                 </div>
             </div>
 
@@ -1345,14 +1349,16 @@
              4. VÄLILEHTI: PISTEPÖRSSI
              ================================================================ -->
         <section id="view-stats" class="section-stack hidden">
-            <!-- Turnaus / Kausi -valitsin -->
+            <!-- Ottelu / Turnaus / Kausi -valitsin -->
             <div class="tournament-bar">
                 <div class="scope-toggle" role="group" aria-label="Tilastojen rajaus">
+                    <button type="button" class="scope-btn" data-scope="match" id="btn-scope-match">Ottelu</button>
                     <button type="button" class="scope-btn active" data-scope="tournament" id="btn-scope-tournament">Turnaus</button>
                     <button type="button" class="scope-btn" data-scope="season" id="btn-scope-season">Koko kausi</button>
                 </div>
                 <div class="tournament-bar-controls">
                     <select class="input input-compact" id="active-tournament-stats" aria-label="Valitse turnaus"></select>
+                    <select class="input input-compact hidden" id="active-match-stats" aria-label="Valitse ottelu"></select>
                 </div>
             </div>
 
@@ -1437,6 +1443,10 @@
                     <div>
                         <label class="field-label" for="goal-tournament">Turnaus *</label>
                         <select class="input" id="goal-tournament" required></select>
+                    </div>
+                    <div>
+                        <label class="field-label" for="goal-match">Ottelu *</label>
+                        <select class="input" id="goal-match" required></select>
                     </div>
                     <div>
                         <label class="field-label" for="goal-scorer">Maalintekijä *</label>
@@ -1615,14 +1625,16 @@
                     goalies: { starter: null, backup: null },
                     matches: matches,
                     tournamentStats: {},
+                    matchStats: {},
                     activeTournament: matches.length > 0 ? matches[0].date : "20.12.2026",
-                    statsScope: "tournament",
+                    activeMatchId: matches.length > 0 ? matches[0].id : null,
+                    statsScope: "match",
                     eventLog: []
                 };
             }
 
             /* =================================================================
-               TURNAUSTEN & TILASTOJEN APUFUNKTIOT
+               TURNAUSTEN, OTTELUIDEN & TILASTOJEN APUFUNKTIOT
                ================================================================= */
             function getTournamentsList() {
                 var list = [];
@@ -1654,19 +1666,69 @@
                 if (!state.activeTournament || list.indexOf(state.activeTournament) === -1) {
                     state.activeTournament = list[0];
                 }
+                ensureActiveMatch();
                 return state.activeTournament;
             }
 
-            function getPlayerTournamentStats(playerId, tournamentDate) {
-                var tKey = tournamentDate || ensureActiveTournament();
-                if (state.tournamentStats && state.tournamentStats[tKey] && state.tournamentStats[tKey][playerId]) {
-                    var rec = state.tournamentStats[tKey][playerId];
+            function getMatchesForTournament(tournamentDate) {
+                var tKey = tournamentDate || state.activeTournament;
+                var list = [];
+                for (var i = 0; i < state.matches.length; i++) {
+                    if (state.matches[i].date === tKey) {
+                        list.push(state.matches[i]);
+                    }
+                }
+                return list;
+            }
+
+            function getMatchLabel(match) {
+                if (!match) return "";
+                return match.time + " " + match.home + " – " + match.away;
+            }
+
+            function ensureActiveMatch() {
+                var tMatches = getMatchesForTournament(state.activeTournament);
+                if (tMatches.length === 0) {
+                    state.activeMatchId = null;
+                    return null;
+                }
+                for (var i = 0; i < tMatches.length; i++) {
+                    if (tMatches[i].id === state.activeMatchId) {
+                        return state.activeMatchId;
+                    }
+                }
+                state.activeMatchId = tMatches[0].id;
+                return state.activeMatchId;
+            }
+
+            function getPlayerMatchStats(playerId, matchId) {
+                var mId = matchId || ensureActiveMatch();
+                if (mId && state.matchStats && state.matchStats[mId] && state.matchStats[mId][playerId]) {
+                    var rec = state.matchStats[mId][playerId];
                     return {
                         goals: rec.goals || 0,
                         assists: rec.assists || 0
                     };
                 }
                 return { goals: 0, assists: 0 };
+            }
+
+            function getPlayerTournamentStats(playerId, tournamentDate) {
+                var tKey = tournamentDate || ensureActiveTournament();
+                var g = 0;
+                var a = 0;
+                if (state.tournamentStats && state.tournamentStats[tKey] && state.tournamentStats[tKey][playerId]) {
+                    var oldRec = state.tournamentStats[tKey][playerId];
+                    g += oldRec.goals || 0;
+                    a += oldRec.assists || 0;
+                }
+                var tMatches = getMatchesForTournament(tKey);
+                for (var i = 0; i < tMatches.length; i++) {
+                    var ms = getPlayerMatchStats(playerId, tMatches[i].id);
+                    g += ms.goals;
+                    a += ms.assists;
+                }
+                return { goals: g, assists: a };
             }
 
             function getPlayerSeasonStats(playerId) {
@@ -1683,7 +1745,38 @@
                         }
                     }
                 }
+                if (state.matchStats) {
+                    for (var mId in state.matchStats) {
+                        if (Object.prototype.hasOwnProperty.call(state.matchStats, mId)) {
+                            var mRec = state.matchStats[mId][playerId];
+                            if (mRec) {
+                                g += mRec.goals || 0;
+                                a += mRec.assists || 0;
+                            }
+                        }
+                    }
+                }
                 return { goals: g, assists: a };
+            }
+
+            function adjustPlayerMatchStat(playerId, matchId, statType, delta) {
+                var mId = matchId || ensureActiveMatch();
+                if (!mId) {
+                    adjustPlayerTournamentStat(playerId, state.activeTournament, statType, delta);
+                    return;
+                }
+                if (!state.matchStats || typeof state.matchStats !== "object") {
+                    state.matchStats = {};
+                }
+                if (!state.matchStats[mId]) {
+                    state.matchStats[mId] = {};
+                }
+                if (!state.matchStats[mId][playerId]) {
+                    state.matchStats[mId][playerId] = { goals: 0, assists: 0 };
+                }
+                var cur = state.matchStats[mId][playerId][statType] || 0;
+                var next = cur + delta;
+                state.matchStats[mId][playerId][statType] = next < 0 ? 0 : next;
             }
 
             function adjustPlayerTournamentStat(playerId, tournamentDate, statType, delta) {
@@ -1747,8 +1840,10 @@
                         : { starter: null, backup: null },
                     matches: matches,
                     tournamentStats: (parsed.tournamentStats && typeof parsed.tournamentStats === "object") ? parsed.tournamentStats : {},
+                    matchStats: (parsed.matchStats && typeof parsed.matchStats === "object") ? parsed.matchStats : {},
                     activeTournament: parsed.activeTournament || defaultTour,
-                    statsScope: parsed.statsScope === "season" ? "season" : "tournament",
+                    activeMatchId: parsed.activeMatchId || (matches.length > 0 ? matches[0].id : null),
+                    statsScope: (parsed.statsScope === "season" || parsed.statsScope === "tournament" || parsed.statsScope === "match") ? parsed.statsScope : "match",
                     eventLog: Array.isArray(parsed.eventLog) ? parsed.eventLog : []
                 };
 
@@ -2068,6 +2163,7 @@
             function renderTournamentSelectors() {
                 var list = getTournamentsList();
                 var active = ensureActiveTournament();
+                var activeMatchId = ensureActiveMatch();
                 var optionsHtml = "";
                 for (var i = 0; i < list.length; i++) {
                     var d = list[i];
@@ -2083,10 +2179,35 @@
                     }
                 }
 
+                var tMatches = getMatchesForTournament(active);
+                var matchOptionsHtml = "";
+                if (tMatches.length === 0) {
+                    matchOptionsHtml = '<option value="">Ei otteluita</option>';
+                } else {
+                    for (var m = 0; m < tMatches.length; m++) {
+                        var mt = tMatches[m];
+                        matchOptionsHtml += '<option value="' + esc(mt.id) + '"' + (mt.id === activeMatchId ? " selected" : "") + '>' + esc(getMatchLabel(mt)) + '</option>';
+                    }
+                }
+
+                var matchSelIds = ["active-match-lines", "active-match-stats"];
+                for (var ms = 0; ms < matchSelIds.length; ms++) {
+                    var mSel = document.getElementById(matchSelIds[ms]);
+                    if (mSel) {
+                        mSel.innerHTML = matchOptionsHtml;
+                        if (activeMatchId) mSel.value = activeMatchId;
+                    }
+                }
+
                 var scopeStatsSelect = document.getElementById("active-tournament-stats");
+                var scopeMatchSelect = document.getElementById("active-match-stats");
                 if (scopeStatsSelect) {
                     scopeStatsSelect.classList.toggle("hidden", state.statsScope === "season");
                 }
+                if (scopeMatchSelect) {
+                    scopeMatchSelect.classList.toggle("hidden", state.statsScope !== "match");
+                }
+                document.getElementById("btn-scope-match").classList.toggle("active", state.statsScope === "match");
                 document.getElementById("btn-scope-tournament").classList.toggle("active", state.statsScope === "tournament");
                 document.getElementById("btn-scope-season").classList.toggle("active", state.statsScope === "season");
                 document.getElementById("players-scope-note").textContent = "Muokkaat turnauksen " + active + " maaleja ja syöttöjä.";
@@ -2109,7 +2230,9 @@
                     );
                 }
 
-                var ts = getPlayerTournamentStats(p.id, state.activeTournament);
+                var ts = state.activeMatchId
+                    ? getPlayerMatchStats(p.id, state.activeMatchId)
+                    : getPlayerTournamentStats(p.id, state.activeTournament);
                 var g = ts.goals;
                 var a = ts.assists;
                 var pts = g + a;
@@ -2123,14 +2246,14 @@
                         '<div class="player-name">' + esc(p.name) + '</div>' +
                         '<div class="slot-stats">' +
                             '<span class="mini-stat">M' +
-                                '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-type="goals" data-stat-delta="-1">-</button>' +
+                                '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-scope="match" data-stat-type="goals" data-stat-delta="-1">-</button>' +
                                 '<span>' + g + '</span>' +
-                                '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-type="goals" data-stat-delta="1">+</button>' +
+                                '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-scope="match" data-stat-type="goals" data-stat-delta="1">+</button>' +
                             '</span>' +
                             '<span class="mini-stat">S' +
-                                '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-type="assists" data-stat-delta="-1">-</button>' +
+                                '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-scope="match" data-stat-type="assists" data-stat-delta="-1">-</button>' +
                                 '<span>' + a + '</span>' +
-                                '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-type="assists" data-stat-delta="1">+</button>' +
+                                '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-scope="match" data-stat-type="assists" data-stat-delta="1">+</button>' +
                             '</span>' +
                             '<span class="points-pill">' + pts + ' P</span>' +
                         '</div>' +
@@ -2174,10 +2297,13 @@
                 }
 
                 var activeTour = ensureActiveTournament();
+                var activeMatchId = ensureActiveMatch();
                 var html = "";
                 for (var i = 0; i < active.length; i++) {
                     var p = active[i];
-                    var ts = getPlayerTournamentStats(p.id, activeTour);
+                    var ts = activeMatchId
+                        ? getPlayerMatchStats(p.id, activeMatchId)
+                        : getPlayerTournamentStats(p.id, activeTour);
                     var g = ts.goals;
                     var a = ts.assists;
                     var pts = g + a;
@@ -2195,14 +2321,14 @@
                             '</div>' +
                             '<div class="active-player-stats">' +
                                 '<span class="mini-stat">M' +
-                                    '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-type="goals" data-stat-delta="-1" aria-label="Vähennä maali">-</button>' +
+                                    '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-scope="match" data-stat-type="goals" data-stat-delta="-1" aria-label="Vähennä maali">-</button>' +
                                     '<span style="min-width:14px; text-align:center;">' + g + '</span>' +
-                                    '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-type="goals" data-stat-delta="1" aria-label="Lisää maali">+</button>' +
+                                    '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-scope="match" data-stat-type="goals" data-stat-delta="1" aria-label="Lisää maali">+</button>' +
                                 '</span>' +
                                 '<span class="mini-stat">S' +
-                                    '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-type="assists" data-stat-delta="-1" aria-label="Vähennä syöttö">-</button>' +
+                                    '<button type="button" class="mini-btn" data-stat-pid="' + esc(p.id) + '" data-stat-scope="match" data-stat-type="assists" data-stat-delta="-1" aria-label="Vähennä syöttö">-</button>' +
                                     '<span style="min-width:14px; text-align:center;">' + a + '</span>' +
-                                    '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-type="assists" data-stat-delta="1" aria-label="Lisää syöttö">+</button>' +
+                                    '<button type="button" class="mini-btn plus" data-stat-pid="' + esc(p.id) + '" data-stat-scope="match" data-stat-type="assists" data-stat-delta="1" aria-label="Lisää syöttö">+</button>' +
                                 '</span>' +
                                 '<span class="points-pill">' + pts + ' P</span>' +
                             '</div>' +
@@ -2411,26 +2537,37 @@
                ================================================================= */
             function renderStatsView() {
                 var isSeason = state.statsScope === "season";
+                var isMatch = state.statsScope === "match";
                 var activeTour = ensureActiveTournament();
+                var activeMatchId = ensureActiveMatch();
+                var activeMatchObj = activeMatchId ? findMatch(activeMatchId) : null;
 
                 document.getElementById("stats-table-title").textContent = isSeason
                     ? "Pistepörssi – Koko kausi (2026–2027)"
-                    : "Pistepörssi – Turnaus " + activeTour;
+                    : (isMatch && activeMatchObj
+                        ? "Pistepörssi – " + activeMatchObj.date + " • " + getMatchLabel(activeMatchObj)
+                        : "Pistepörssi – Turnaus " + activeTour);
 
                 document.getElementById("btn-reset-stats").textContent = isSeason
                     ? "Nollaa kauden tilastot"
-                    : "Nollaa turnauksen tilastot";
+                    : (isMatch ? "Nollaa ottelun tilastot" : "Nollaa turnauksen tilastot");
 
                 document.getElementById("log-title").textContent = isSeason
                     ? "Maaliloki – Koko kausi"
-                    : "Maaliloki – Turnaus " + activeTour;
+                    : (isMatch && activeMatchObj
+                        ? "Maaliloki – " + getMatchLabel(activeMatchObj)
+                        : "Maaliloki – Turnaus " + activeTour);
 
                 var totalG = 0;
                 var totalA = 0;
                 var rows = [];
                 for (var i = 0; i < state.players.length; i++) {
                     var p = state.players[i];
-                    var st = isSeason ? getPlayerSeasonStats(p.id) : getPlayerTournamentStats(p.id, activeTour);
+                    var st = isSeason
+                        ? getPlayerSeasonStats(p.id)
+                        : (isMatch && activeMatchId
+                            ? getPlayerMatchStats(p.id, activeMatchId)
+                            : getPlayerTournamentStats(p.id, activeTour));
                     totalG += st.goals;
                     totalA += st.assists;
                     rows.push({ player: p, goals: st.goals, assists: st.assists, points: st.goals + st.assists });
@@ -2465,7 +2602,11 @@
                 var allLog = state.eventLog || [];
                 for (var k = 0; k < allLog.length; k++) {
                     var ev = allLog[k];
-                    if (isSeason || !ev.tournament || ev.tournament === activeTour) {
+                    if (isSeason) {
+                        filteredLog.push(ev);
+                    } else if (isMatch && activeMatchId) {
+                        if (ev.matchId === activeMatchId) filteredLog.push(ev);
+                    } else if (!ev.tournament || ev.tournament === activeTour) {
                         filteredLog.push(ev);
                     }
                 }
@@ -2540,15 +2681,16 @@
                     var p = sorted[i];
                     var ts = getPlayerTournamentStats(p.id, activeTour);
                     var assign = getPlayerAssignment(p.id);
-                    var isSel = p.id === currentOccupant;
+                    var isSel = currentOccupant === p.id;
                     var badgeCls = assign === "Penkki" ? "badge-neutral" : (assign.indexOf("MV") === 0 ? "badge-away" : "badge-line");
+
                     html +=
-                        '<button type="button" class="pick-btn ' + (isSel ? "selected" : "") + '" data-pick-player="' + esc(p.id) + '">' +
+                        '<button type="button" class="pick-btn' + (isSel ? " selected" : "") + '" data-pick-player="' + esc(p.id) + '">' +
                             '<div style="display:flex; align-items:center; gap:10px;">' +
                                 '<span class="num-circle">' + esc(p.number !== "" ? p.number : "-") + '</span>' +
                                 '<div>' +
-                                    '<div style="font-weight:800; font-size:0.9rem;">' + esc(p.name) + (isSel ? " (nykyinen)" : "") + '</div>' +
-                                    '<div style="font-size:0.74rem; color:var(--text-muted);">Turnaus M: ' + ts.goals + ' &bull; S: ' + ts.assists + '</div>' +
+                                    '<div style="font-weight:800; font-size:0.9rem;">' + esc(p.name) + '</div>' +
+                                    '<div style="font-size:0.74rem; color:var(--text-muted);">Turnaus: ' + ts.goals + ' M / ' + ts.assists + ' S</div>' +
                                 '</div>' +
                             '</div>' +
                             '<span class="badge ' + badgeCls + '">' + esc(assign) + '</span>' +
@@ -2558,6 +2700,23 @@
                 openModal("modal-assign");
             }
 
+            function populateGoalMatchSelect(tournamentDate, preferredMatchId) {
+                var sel = document.getElementById("goal-match");
+                if (!sel) return;
+                var tMatches = getMatchesForTournament(tournamentDate);
+                if (tMatches.length === 0) {
+                    sel.innerHTML = '<option value="">Ei otteluita</option>';
+                    return;
+                }
+                var html = "";
+                for (var i = 0; i < tMatches.length; i++) {
+                    var m = tMatches[i];
+                    var isSel = preferredMatchId ? (m.id === preferredMatchId) : (i === 0);
+                    html += '<option value="' + esc(m.id) + '"' + (isSel ? " selected" : "") + '>' + esc(getMatchLabel(m)) + '</option>';
+                }
+                sel.innerHTML = html;
+            }
+
             function openGoalModal() {
                 if (state.players.length === 0) {
                     showToast("Lisää ensin pelaajia!");
@@ -2565,12 +2724,14 @@
                 }
                 var tList = getTournamentsList();
                 var activeTour = ensureActiveTournament();
+                var activeMatchId = ensureActiveMatch();
                 var tOptions = "";
                 for (var t = 0; t < tList.length; t++) {
                     var d = tList[t];
                     tOptions += '<option value="' + esc(d) + '"' + (d === activeTour ? " selected" : "") + '>Turnaus ' + esc(d) + '</option>';
                 }
                 document.getElementById("goal-tournament").innerHTML = tOptions;
+                populateGoalMatchSelect(activeTour, activeMatchId);
 
                 var options = "";
                 for (var i = 0; i < state.players.length; i++) {
@@ -2630,6 +2791,74 @@
             }
 
             /* =================================================================
+               VIENTI & TUONTI (JSON-VARMUUSKOPIO)
+               ================================================================= */
+            function exportStateToJson() {
+                try {
+                    var jsonStr = JSON.stringify(state, null, 2);
+                    var blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+                    var url = URL.createObjectURL(blob);
+                    var now = new Date();
+                    var yyyy = now.getFullYear();
+                    var mm = String(now.getMonth() + 1).padStart(2, "0");
+                    var dd = String(now.getDate()).padStart(2, "0");
+                    var a = document.createElement("a");
+                    a.href = url;
+                    a.download = "loiske-u11-" + yyyy + "-" + mm + "-" + dd + ".json";
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(function () {
+                        URL.revokeObjectURL(url);
+                    }, 1000);
+                    showToast("Tiedot viety JSON-tiedostoksi!");
+                } catch (err) {
+                    showToast("Vienti epäonnistui");
+                }
+            }
+
+            function handleImportFile(file) {
+                if (!file) return;
+                var reader = new FileReader();
+                reader.onload = function (ev) {
+                    try {
+                        var imported = JSON.parse(ev.target.result);
+                        if (!imported || typeof imported !== "object" || !Array.isArray(imported.players) || !Array.isArray(imported.lines) || !Array.isArray(imported.matches)) {
+                            showToast("Virheellinen varmuuskopiotiedosto!");
+                            return;
+                        }
+                        openConfirm(
+                            "Tuo tiedot?",
+                            "Korvataanko nykyiset pelaajat, kentälliset, ottelut ja tilastot tiedoston tiedoilla?",
+                            function () {
+                                state = {
+                                    players: imported.players,
+                                    lines: imported.lines,
+                                    goalies: (imported.goalies && typeof imported.goalies === "object")
+                                        ? { starter: imported.goalies.starter || null, backup: imported.goalies.backup || null }
+                                        : { starter: null, backup: null },
+                                    matches: imported.matches,
+                                    tournamentStats: (imported.tournamentStats && typeof imported.tournamentStats === "object") ? imported.tournamentStats : {},
+                                    matchStats: (imported.matchStats && typeof imported.matchStats === "object") ? imported.matchStats : {},
+                                    activeTournament: imported.activeTournament || (imported.matches.length > 0 ? imported.matches[0].date : "20.12.2026"),
+                                    activeMatchId: imported.activeMatchId || (imported.matches.length > 0 ? imported.matches[0].id : null),
+                                    statsScope: (imported.statsScope === "season" || imported.statsScope === "tournament" || imported.statsScope === "match") ? imported.statsScope : "match",
+                                    eventLog: Array.isArray(imported.eventLog) ? imported.eventLog : []
+                                };
+                                ensureActiveTournament();
+                                saveState();
+                                renderAll();
+                                showToast("Tiedot tuotu onnistuneesti!");
+                            }
+                        );
+                    } catch (err) {
+                        showToast("Tiedoston lukeminen epäonnistui!");
+                    }
+                };
+                reader.readAsText(file, "utf-8");
+            }
+
+            /* =================================================================
                TAPAHTUMAKUUNTELIJAT
                ================================================================= */
             function setupEventListeners() {
@@ -2647,12 +2876,36 @@
                     (function (selId) {
                         document.getElementById(selId).addEventListener("change", function (e) {
                             state.activeTournament = e.target.value;
+                            ensureActiveMatch();
                             saveState();
                             renderAll();
                             showToast("Aktiivinen turnaus: " + state.activeTournament);
                         });
                     })(tourSelIds[ts]);
                 }
+
+                var matchSelIds = ["active-match-lines", "active-match-stats"];
+                for (var ms = 0; ms < matchSelIds.length; ms++) {
+                    (function (mSelId) {
+                        document.getElementById(mSelId).addEventListener("change", function (e) {
+                            state.activeMatchId = e.target.value || null;
+                            saveState();
+                            renderAll();
+                            var mObj = findMatch(state.activeMatchId);
+                            if (mObj) showToast("Ottelu: " + getMatchLabel(mObj));
+                        });
+                    })(matchSelIds[ms]);
+                }
+
+                document.getElementById("goal-tournament").addEventListener("change", function (e) {
+                    populateGoalMatchSelect(e.target.value, null);
+                });
+
+                document.getElementById("btn-scope-match").addEventListener("click", function () {
+                    state.statsScope = "match";
+                    saveState();
+                    renderAll();
+                });
 
                 document.getElementById("btn-scope-tournament").addEventListener("click", function () {
                     state.statsScope = "tournament";
@@ -2668,6 +2921,17 @@
 
                 document.getElementById("btn-open-goal").addEventListener("click", openGoalModal);
                 document.getElementById("btn-copy-whatsapp").addEventListener("click", copyLinesToClipboard);
+                document.getElementById("btn-export-json").addEventListener("click", exportStateToJson);
+                document.getElementById("btn-import-json").addEventListener("click", function () {
+                    var input = document.getElementById("import-json-input");
+                    input.value = "";
+                    input.click();
+                });
+                document.getElementById("import-json-input").addEventListener("change", function (e) {
+                    if (e.target.files && e.target.files[0]) {
+                        handleImportFile(e.target.files[0]);
+                    }
+                });
 
                 document.getElementById("btn-all-to-bench").addEventListener("click", function () {
                     openConfirm("Kaikki penkille?", "Tyhjennetäänkö kaikki kentälliset ja maalivahtipaikat? Pelaajat siirtyvät vaihtopenkille.", function () {
@@ -2720,18 +2984,37 @@
 
                 document.getElementById("btn-reset-stats").addEventListener("click", function () {
                     if (state.statsScope === "season") {
-                        openConfirm("Nollaa kauden tilastot?", "Kaikkien turnausten maalit, syötöt ja maaliloki nollataan.", function () {
+                        openConfirm("Nollaa kauden tilastot?", "Kaikkien turnausten ja otteluiden maalit, syötöt ja maaliloki nollataan.", function () {
                             state.tournamentStats = {};
+                            state.matchStats = {};
                             state.eventLog = [];
                             saveState();
                             renderAll();
                             showToast("Kauden tilastot nollattu");
+                        });
+                    } else if (state.statsScope === "match" && state.activeMatchId) {
+                        var mId = state.activeMatchId;
+                        var mObj = findMatch(mId);
+                        openConfirm("Nollaa ottelun tilastot?", "Nollataanko ottelun " + (mObj ? getMatchLabel(mObj) : "") + " maalit, syötöt ja lokimerkinnät?", function () {
+                            if (state.matchStats && state.matchStats[mId]) {
+                                delete state.matchStats[mId];
+                            }
+                            state.eventLog = state.eventLog.filter(function (ev) { return ev.matchId !== mId; });
+                            saveState();
+                            renderAll();
+                            showToast("Ottelun tilastot nollattu");
                         });
                     } else {
                         var tKey = ensureActiveTournament();
                         openConfirm("Nollaa turnauksen tilastot?", "Nollataanko turnauksen " + tKey + " maalit, syötöt ja lokimerkinnät?", function () {
                             if (state.tournamentStats && state.tournamentStats[tKey]) {
                                 delete state.tournamentStats[tKey];
+                            }
+                            var tMatches = getMatchesForTournament(tKey);
+                            for (var tm = 0; tm < tMatches.length; tm++) {
+                                if (state.matchStats && state.matchStats[tMatches[tm].id]) {
+                                    delete state.matchStats[tMatches[tm].id];
+                                }
                             }
                             state.eventLog = state.eventLog.filter(function (ev) { return ev.tournament !== tKey; });
                             saveState();
@@ -2745,6 +3028,10 @@
                     if (state.statsScope === "season") {
                         state.eventLog = [];
                         showToast("Koko maaliloki tyhjennetty");
+                    } else if (state.statsScope === "match" && state.activeMatchId) {
+                        var mId = state.activeMatchId;
+                        state.eventLog = state.eventLog.filter(function (ev) { return ev.matchId !== mId; });
+                        showToast("Ottelun maaliloki tyhjennetty");
                     } else {
                         var tKey = ensureActiveTournament();
                         state.eventLog = state.eventLog.filter(function (ev) { return ev.tournament !== tKey; });
@@ -2818,19 +3105,30 @@
                 document.getElementById("goal-form").addEventListener("submit", function (e) {
                     e.preventDefault();
                     var tourDate = document.getElementById("goal-tournament").value || ensureActiveTournament();
+                    var matchId = document.getElementById("goal-match").value || null;
                     var scorerId = document.getElementById("goal-scorer").value;
                     var assistId = document.getElementById("goal-assist").value;
                     var scorer = getPlayer(scorerId);
                     if (!scorer) return;
 
                     state.activeTournament = tourDate;
-                    adjustPlayerTournamentStat(scorerId, tourDate, "goals", 1);
+                    if (matchId) state.activeMatchId = matchId;
+
+                    if (matchId) {
+                        adjustPlayerMatchStat(scorerId, matchId, "goals", 1);
+                    } else {
+                        adjustPlayerTournamentStat(scorerId, tourDate, "goals", 1);
+                    }
 
                     var validAssistId = null;
                     if (assistId && assistId !== scorerId) {
                         var assister = getPlayer(assistId);
                         if (assister) {
-                            adjustPlayerTournamentStat(assistId, tourDate, "assists", 1);
+                            if (matchId) {
+                                adjustPlayerMatchStat(assistId, matchId, "assists", 1);
+                            } else {
+                                adjustPlayerTournamentStat(assistId, tourDate, "assists", 1);
+                            }
                             validAssistId = assistId;
                         }
                     }
@@ -2841,6 +3139,7 @@
                     state.eventLog.unshift({
                         id: uid("ev"),
                         tournament: tourDate,
+                        matchId: matchId,
                         time: hh + ":" + mm,
                         scorerId: scorerId,
                         assistId: validAssistId
@@ -2891,9 +3190,14 @@
                         e.stopPropagation();
                         var pId = statBtn.getAttribute("data-stat-pid");
                         var st = statBtn.getAttribute("data-stat-type");
+                        var sScope = statBtn.getAttribute("data-stat-scope");
                         var delta = parseInt(statBtn.getAttribute("data-stat-delta"), 10);
                         if (pId && !isNaN(delta)) {
-                            adjustPlayerTournamentStat(pId, state.activeTournament, st, delta);
+                            if (sScope === "match" && state.activeMatchId) {
+                                adjustPlayerMatchStat(pId, state.activeMatchId, st, delta);
+                            } else {
+                                adjustPlayerTournamentStat(pId, state.activeTournament, st, delta);
+                            }
                             saveState();
                             renderAll();
                         }
